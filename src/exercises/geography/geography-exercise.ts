@@ -10,9 +10,11 @@ import {
 import { GeoJsonProperties, GeometryCollection, MultiLineString, MultiPolygon } from 'geojson';
 import { QuadrantExercise, QuadrantContext } from '../../worksheet/worksheet-layout';
 import { getMessages } from '../../text/messages';
+import { CHOICE_FONT_SIZE, drawAnswerChoices, measureChoiceText, pickAnswerChoices } from './answer-choices';
 import { drawAnswerLine } from './answer-line';
 import { COLOR_BLACK, COLOR_MEDIUM_GREY, EXERCISE_TITLE_FONT } from '../../constants';
 import { traceAsiaSideRegion, traceEuropeSideRegion, traceUralBoundary } from './europe-asia-boundary';
+import { RandomSource } from '../../types';
 
 export const CONTINENTS = [
     'Africa',
@@ -294,9 +296,11 @@ export async function loadGeographyData(): Promise<void> {
  * because a quadrant that fetches mid-render would be late to its own party.
  * Russia sits whole inside the Europe landmass, so the fills are clipped at
  * the Urals and a thin line marks the cut on every map.
+ * The answer choices are picked here, once, so the worksheet and its key agree.
  */
 export function createGeographyExercise(
-    targetContinent: Continent
+    targetContinent: Continent,
+    random: RandomSource = Math.random
 ): QuadrantExercise {
     if (!cachedGeographyData) {
         throw new Error('Call loadGeographyData() before creating a geography quadrant.');
@@ -307,6 +311,9 @@ export function createGeographyExercise(
     if (!europeLandmass) {
         throw new Error('Europe is missing from the geography data, so the Ural line has nothing to divide.');
     }
+
+    const otherContinents = CONTINENTS.filter((continent) => continent !== targetContinent);
+    const choices = pickAnswerChoices(targetContinent, otherContinents, CHOICE_FONT_SIZE, measureChoiceText, random);
 
     // One drawing routine serves both sheets; the answer sheet writes the answer on the response line
     const draw = (quadrantContext: QuadrantContext, showAnswers: boolean): void => {
@@ -319,11 +326,11 @@ export function createGeographyExercise(
         context.textAlign = 'left';
         context.fillText(getMessages().exerciseTitles.continents, 15, 12);
 
-        // The map takes the middle; the answer line takes the bottom
+        // The map takes the middle; the answer choices and the answer line take the bottom
         const mapLeft = 15;
         const mapRight = width - 15;
         const mapTop = 34;
-        const mapBottom = height - 34;
+        const mapBottom = height - 35;
 
 
         const projection = d3.geoNaturalEarth1().fitExtent(
@@ -412,6 +419,8 @@ export function createGeographyExercise(
         traceUralBoundary(context, projection);
         context.stroke();
         context.restore();
+
+        drawAnswerChoices(context, width, height, choices, showAnswers);
 
         // Labeled response line
         drawAnswerLine(context, width, height, getMessages().worksheet.continentAnswerLabel, showAnswers ? targetContinent : undefined);

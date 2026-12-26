@@ -1,18 +1,23 @@
 import * as d3 from 'd3';
 import { QuadrantExercise, QuadrantContext } from '../../worksheet/worksheet-layout';
 import { getMessages } from '../../text/messages';
+import { CHOICE_FONT_SIZE, drawAnswerChoices, measureChoiceText, pickAnswerChoices } from './answer-choices';
 import { drawAnswerLine } from './answer-line';
 import { COLOR_BLACK, COLOR_LIGHT_GREY, COLOR_MEDIUM_GREY, COLOR_WHITE, EXERCISE_TITLE_FONT } from '../../constants';
 import { createAsiaSidePolygon, createEuropeSidePolygon, createUralBoundaryLine } from './europe-asia-boundary';
 import { getRegionMapData, RegionCountry } from './region-map-data';
 import { createRegionProjection, getMapBox } from './region-views';
-import { PopulatedRegion } from '../../types';
+import { PopulatedRegion, RandomSource } from '../../types';
 
 const HIGHLIGHT_FILL = COLOR_MEDIUM_GREY;
 const OUTLINE_STROKE = COLOR_BLACK;
 const SURROUNDING_FILL = COLOR_LIGHT_GREY;
 const HORIZON_STROKE = COLOR_LIGHT_GREY;
 const BACKGROUND_FILL = COLOR_WHITE;
+
+// These two have so few countries that their longest names cannot be kept apart, so the row is set smaller
+const SMALL_CHOICE_REGIONS: readonly PopulatedRegion[] = ['North America', 'Oceania'];
+const SMALL_CHOICE_FONT_SIZE = 9;
 
 /**
  * Everyone who may be asked about in this region. Throws if the map data has
@@ -30,14 +35,17 @@ export function listRegionTargets(region: PopulatedRegion): RegionCountry[] {
  * Builds a "name this country" quadrant: an orthographic view of one region,
  * every country outlined, the target shaded. Russia straddles the Urals, so in
  * the Europe and Asia views it is shaded on that view's side of the line only,
- * and the line itself is drawn across it.
+ * and the line itself is drawn across it. The wrong answers beside the target come
+ * from the same region, picked here, once, so the worksheet and its key agree.
  */
 export function createRegionMapExercise(
     region: PopulatedRegion,
-    targetIdentifier: string
+    targetIdentifier: string,
+    random: RandomSource = Math.random
 ): QuadrantExercise {
     const mapData = getRegionMapData();
-    const target = listRegionTargets(region).find((candidate) => candidate.identifier === targetIdentifier);
+    const regionTargets = listRegionTargets(region);
+    const target = regionTargets.find((candidate) => candidate.identifier === targetIdentifier);
     if (!target) {
         throw new Error(`${targetIdentifier} is not a target in the ${region} view.`);
     }
@@ -46,6 +54,12 @@ export function createRegionMapExercise(
     if (!drawing) {
         throw new Error(`No drawing is known for ${region}.`);
     }
+
+    const otherNames = regionTargets
+        .filter((candidate) => candidate.identifier !== targetIdentifier)
+        .map((candidate) => candidate.name);
+    const choiceFontSize = SMALL_CHOICE_REGIONS.includes(region) ? SMALL_CHOICE_FONT_SIZE : CHOICE_FONT_SIZE;
+    const choices = pickAnswerChoices(target.name, otherNames, choiceFontSize, measureChoiceText, random);
 
     const isRussiaSplitView = region === 'Europe' || region === 'Asia';
     const russiaSide = region === 'Europe' ? createEuropeSidePolygon() : createAsiaSidePolygon();
@@ -151,6 +165,8 @@ export function createRegionMapExercise(
         context.strokeStyle = OUTLINE_STROKE;
         context.lineWidth = 1;
         context.strokeRect(box.left, box.top, box.right - box.left, box.bottom - box.top);
+
+        drawAnswerChoices(context, width, height, choices, showAnswers);
 
         // Labeled response line
         drawAnswerLine(context, width, height, getMessages().worksheet.countryAnswerLabel, showAnswers ? target.name : undefined);
