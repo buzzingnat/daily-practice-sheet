@@ -544,6 +544,7 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
     * The guide characters come from `public/img/katakana-stroke-order.png`, drawn from the human's copy of Wikimedia's `Table_katakana-be.svg`, and credited in the footer and `readme.md`.
     * The crop is 2 image pixels taller than in the hiragana entry above, to keep the last stroke number of the katakana "n" whole.
     * All 46 characters were drawn through the real exercise and checked by eye against their tracing characters, and a PDF page with both scripts was checked.
+    * A second agent reviewed both changes and compared the stroke orders with the old chart and standard order. The source table had the strokes of the katakana "me" numbered backwards and no number on the third stroke of "wo"; both were corrected in the PNG. The kana deck test now deals through `instantiateExercise`, which a crossed wire used to slip past.
 * **Decisions:** the human chose a separate katakana topic over one kana topic with a script choice.
 * **Open Issues:**
     * Unchecked on paper.

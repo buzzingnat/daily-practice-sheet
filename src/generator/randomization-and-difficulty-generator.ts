@@ -133,7 +133,7 @@ export function createContentDecks(random: RandomSource, settings: TopicSettings
  * needs one. The closing else assigns to never, so a topic added without a
  * branch is caught by the compiler instead of by a puzzled child.
  */
-function instantiateExercise(
+export function instantiateExercise(
     topic: TopicKey,
     factories: ExerciseFactories,
     decks: ContentDecks,

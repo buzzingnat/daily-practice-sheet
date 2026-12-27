@@ -95,7 +95,7 @@ export const english: MessageCatalog = {
             hiraganaCreditAuthors: ' by Pmx, after Karine Widmer, ',
             hiraganaCreditLicense: 'CC BY-SA 3.0',
             katakanaCreditImage: 'Katakana stroke order',
-            katakanaCreditAuthor: ' by Paganetz, ',
+            katakanaCreditAuthor: ' by Paganetz, with corrections, ',
             katakanaCreditLicense: 'CC BY-SA 3.0'
         },
         summary: {
