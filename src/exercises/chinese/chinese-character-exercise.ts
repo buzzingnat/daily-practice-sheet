@@ -6,7 +6,6 @@ import { ChineseCharacterCard } from './chinese-words';
 import { drawCharacterInBox, drawTianzigeBox, MODEL_INK, TRACING_INK } from './chinese-grid';
 import { drawExerciseTitle } from '../../worksheet/exercise-title';
 
-
 // The model on the left, with what it says and means beneath it
 const MODEL_LEFT = 15;
 const MODEL_TOP = 34;
