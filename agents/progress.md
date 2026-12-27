@@ -524,3 +524,15 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
     * The human ran the tests and checked the printing.
     * A second agent reviewed the change and found no functional defects. Its small findings were applied: a dead CSS rule removed, the menu's text raised to 16px so iPhones do not zoom, and the flip reminder tied to the menu for screen readers.
 * **Decisions:** the human chose the menu over a two-button toggle or two Make buttons, the label "Key" over the longer "Answers", and question pages alone (no blank backs) when nothing chosen has an answer.
+
+### 2026-12-26 - New hiragana stroke-order images (Claude, with the human)
+* **Status:** Done on branch `hiragana-stroke-order-table`, committed, not merged. The quick suite (272), the full suite (306), both type checks and the build pass.
+* **Accomplished:**
+    * The guide characters come from `public/img/hiragana-stroke-order.png`, which has no colored backgrounds to print. They keep their old size and place on the sheet.
+    * The table reads right to left, so `kana-exercise.ts` counts columns from the right.
+    * All 46 characters were drawn through the real exercise and checked by eye against their tracing characters, and a PDF page was checked.
+    * The page footer and `readme.md` credit the image, as its license (CC BY-SA 3.0) asks.
+    * The old chart, `kana-stroke-order.jpg`, is gone; git history keeps it.
+* **Decisions:** the human supplied the image, and named Wikimedia's `Table_katakana-be.svg` in place of the old chart's katakana. It is recorded in `readme.md` and not added, since no exercise uses it yet.
+* **Open Issues:**
+    * Unchecked on paper.

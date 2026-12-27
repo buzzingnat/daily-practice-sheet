@@ -382,6 +382,9 @@ function applyPageWords(): void {
     setText('page-subheading', words.subheading);
     setText('credit-before-link', words.creditBeforeLink);
     setText('credit-after-link', words.creditAfterLink);
+    setText('hiragana-credit-image', words.hiraganaCreditImage);
+    setText('hiragana-credit-authors', words.hiraganaCreditAuthors);
+    setText('hiragana-credit-license', words.hiraganaCreditLicense);
     document.getElementById('logo')?.setAttribute('alt', words.logoAlt);
 }
 

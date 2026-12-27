@@ -72,6 +72,10 @@ export interface MessageCatalog {
             introduction: string;
             creditBeforeLink: string;
             creditAfterLink: string;
+            // The hiragana chart's credit, which its license asks for: a link, the authors, then a link to the license
+            hiraganaCreditImage: string;
+            hiraganaCreditAuthors: string;
+            hiraganaCreditLicense: string;
         };
         // How a choice is told back to the person. Functions, so a language may join and punctuate in its own way.
         summary: {

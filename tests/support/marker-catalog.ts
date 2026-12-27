@@ -47,7 +47,10 @@ export function createMarkerCatalog(): MessageCatalog {
                 logoAlt: 'ui:logoAlt',
                 introduction: 'ui:introduction',
                 creditBeforeLink: 'ui:creditBeforeLink',
-                creditAfterLink: 'ui:creditAfterLink'
+                creditAfterLink: 'ui:creditAfterLink',
+                hiraganaCreditImage: 'ui:hiraganaCreditImage',
+                hiraganaCreditAuthors: 'ui:hiraganaCreditAuthors',
+                hiraganaCreditLicense: 'ui:hiraganaCreditLicense'
             },
             summary: {
                 nothingChosen: 'summary:nothingChosen',

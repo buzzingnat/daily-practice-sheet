@@ -118,6 +118,10 @@ footer {
     font-size: .85em;
 }
 
+#hiragana-credit {
+    display: block;
+}
+
 header h1, header h2 {
     padding: 0;
     margin: .5em;

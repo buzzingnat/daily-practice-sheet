@@ -57,4 +57,4 @@ export const EXERCISE_MATH_NUMBER_FONT = `${EXERCISE_MATH_NUMBER_WEIGHT} ${EXERC
 export const EXERCISE_FRACTION_ANSWER_FONT = `normal 12px ${SANS_SERIF_FONT}`;
 
 // for preloading assets
-export const KANA_IMAGE_URL = "./img/kana-stroke-order.jpg";
+export const KANA_IMAGE_URL = "./img/hiragana-stroke-order.png";

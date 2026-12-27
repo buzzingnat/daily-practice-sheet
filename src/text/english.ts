@@ -88,7 +88,10 @@ export const english: MessageCatalog = {
             logoAlt: 'Daily Practice Sheet Logo',
             introduction: 'Select up to six topics below. Choose how many half-pages to print. Each half-page mixes the selected topics across its quadrants.',
             creditBeforeLink: 'spratth c 2026 \u00b7 Animal illustrations from ',
-            creditAfterLink: ' (CC0)'
+            creditAfterLink: ' (CC0)',
+            hiraganaCreditImage: 'Hiragana stroke order',
+            hiraganaCreditAuthors: ' by Pmx, after Karine Widmer, ',
+            hiraganaCreditLicense: 'CC BY-SA 3.0'
         },
         summary: {
             nothingChosen: 'Nothing chosen yet. Add a topic below.',

@@ -8,7 +8,7 @@ interface SpritePosition {
     sourceY: number;
 }
 
-// Position in this list is position on the master chart: five columns, blanks included.
+// Position in this list is position on the master chart: five to a column, blanks included.
 const HIRAGANA_CHART_ORDER: string[] = [
     "あ", "い", "う", "え", "お",   // 0 (a i u e o)
     "か", "き", "く", "け", "こ",   // 1 (ka ki ku ke ko)
@@ -24,17 +24,19 @@ const HIRAGANA_CHART_ORDER: string[] = [
 ];
 
 // Measurements of the master chart image, in image pixels.
-// A sprite sits at: first position + (column * spacing), likewise for rows.
-const FIRST_SPRITE_LEFT = 138;
-const FIRST_SPRITE_TOP = 136;
-const SPRITE_COLUMN_SPACING = 342;
-const SPRITE_ROW_SPACING = 234;
-const SPRITE_LENGTH = 148;
-const CHART_COLUMN_COUNT = 5;
+// The chart reads as Japanese columns do, right to left: vowels first at the far right, 'n' alone at the left.
+// Each sprite takes in the character with its arrows, and stops short of the grey letters printed beneath.
+const FIRST_SPRITE_LEFT = 1649;
+const FIRST_SPRITE_TOP = 122;
+const SPRITE_COLUMN_SPACING = 160;
+const SPRITE_ROW_SPACING = 200;
+const SPRITE_WIDTH = 146;
+const SPRITE_HEIGHT = 140;
+const CHART_ROW_COUNT = 5;
 
 const GUIDE_SCALE = Math.min(
-    (EXERCISE_WIDTH * 3 / 5) / SPRITE_LENGTH,
-    (EXERCISE_HEIGHT * 3 / 5) / SPRITE_LENGTH
+    (EXERCISE_WIDTH * 3 / 5) / SPRITE_WIDTH,
+    (EXERCISE_HEIGHT * 3 / 5) / SPRITE_HEIGHT
 );
 
 /**
@@ -48,11 +50,11 @@ function findSpritePosition(character: string): SpritePosition {
         throw new Error(`Character "${character}" is not on the hiragana chart.`);
     }
 
-    const column = characterIndex % CHART_COLUMN_COUNT;
-    const row = Math.floor(characterIndex / CHART_COLUMN_COUNT);
+    const columnFromRight = Math.floor(characterIndex / CHART_ROW_COUNT);
+    const row = characterIndex % CHART_ROW_COUNT;
 
     return {
-        sourceX: FIRST_SPRITE_LEFT + (column * SPRITE_COLUMN_SPACING),
+        sourceX: FIRST_SPRITE_LEFT - (columnFromRight * SPRITE_COLUMN_SPACING),
         sourceY: FIRST_SPRITE_TOP + (row * SPRITE_ROW_SPACING)
     };
 }
@@ -70,12 +72,12 @@ function drawHiraganaGuide(
         guideImage,
         spritePosition.sourceX,
         spritePosition.sourceY,
-        SPRITE_LENGTH,
-        SPRITE_LENGTH,
+        SPRITE_WIDTH,
+        SPRITE_HEIGHT,
         20,
         35,
-        SPRITE_LENGTH * GUIDE_SCALE,
-        SPRITE_LENGTH * GUIDE_SCALE
+        SPRITE_WIDTH * GUIDE_SCALE,
+        SPRITE_HEIGHT * GUIDE_SCALE
     );
 }
 
