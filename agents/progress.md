@@ -23,7 +23,7 @@ Open tasks are ordered by priority inside each tier: do them top to bottom unles
     * Clock (telling and setting), addition and subtraction (single, double and triple digit), and fractions (up to fourths, eighths or twelfths).
     * Hiragana (`exercises/kana/kana-exercise.ts`, `exercises/kana/kana-rows.ts`): all 46 characters with pronunciation hints, selectable by chart row, traced on a hand-drawing grid with the custom handwriting font.
     * Continents (`exercises/geography/geography-exercise.ts`): seven continents from TopoJSON plus `ISO-3166.csv`; Russia split along the Urals (`exercises/geography/europe-asia-boundary.ts`); French Guiana joins South America.
-    * Countries, "name this country" (`exercises/geography/region-map-exercise.ts`, `exercises/geography/region-map-data.ts`, `exercises/geography/region-views.ts`): seven orthographic region views. A country is askable if it shows at least 20 square pixels (`MINIMUM_TARGET_AREA`); target pools are Africa 35, Asia 24, Central America 11, Europe 31, North America 4, Oceania 3, South America 12. Land outside the region is light grey with no borders.
+    * Countries, "name this country" (`exercises/geography/region-map-exercise.ts`, `exercises/geography/region-map-data.ts`, `exercises/geography/region-views.ts`): seven orthographic region views. A country is askable if it shows at least 18 square pixels (`MINIMUM_TARGET_AREA`); target pools are Africa 35, Asia 24, Central America 11, Europe 31, North America 4, Oceania 3, South America 12. Land outside the region is light grey with no borders.
 * [x] **Randomization:** `generator/half-page-planner.ts` seats four topics per half-page (no repeats with four or more topics selected; use counts never differ by more than one). `generator/shuffled-deck.ts` deals kana, continents and each region's countries twice per cycle with no adjacent repeats.
 * [x] **UI:** one card per topic with a live example preview, its settings while chosen, and a six-topic limit (`ui/topic-card.ts`, `ui/topic-settings-panel.ts`, `settings/topic-settings.ts`); a fixed summary bar with the half-page stepper (1 to 20), the summary text, a compact/normal toggle and the Make button (`ui/summary-bar.ts`, `settings/print-size.ts`, `settings/sheet-summary.ts`); a five-color CSS theme (`public/css/theme.css`); settings saved to local storage, one key per setting (`settings/saved-settings.ts`). Done 2026-10-20 (see the ledger). PDF export lives in `worksheet/worksheet-layout.ts` (`buildAndDownloadWorksheetBatch`, downloaded as `practice-sheets.pdf`).
 * [x] **Tooling:** Vitest in `tests/` (`unit/`, `dom/`, `architecture/`, `support/`; 36 files, 673 tests passing and 2 skipped as of 2026-10-21); Node version guard (`scripts/check-node-version.mjs`); `pre` hooks that type-check before test and build.
@@ -499,3 +499,16 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
     * The problem interfaces are exported from their exercise modules and imported by tests. Moving them to `types.ts` would follow the shared-types rule to the letter; it is a separate task.
     * `happy-dom` would start faster than jsdom, but it is a new package and would need approval.
 
+### 2026-12-26 - Three answer choices on the map exercises (Claude, with the human)
+* **Status:** Done on branch `map-answer-choices`, committed, not merged. The quick suite (266), the full suite (300), both type checks and the build pass.
+* **Accomplished:**
+    * "Name this continent" and "name this country" show three choices between the map and the answer line (`exercises/geography/answer-choices.ts`). The key fills in the right circle and still writes the name.
+    * Wrong answers come from the same region. Every pair that fits the row is listed and one is drawn, once, when the exercise is created, so the worksheet, key and identifier agree.
+    * Country maps draw at 97% of their old size: the box lost 9pt of height, and `FRAME_PADDING` went from 5 to 2 to win most of it back. `MINIMUM_TARGET_AREA` went from 20 to 18, which keeps the list of countries exactly as it was.
+    * Checked in the browser with the real font: every continent and country as the target, the list against `main`, the topic cards, and a PDF with its key.
+    * An independent agent reviewed the change and found no functional bugs. Its comment, document and test findings were applied.
+* **Decisions:** the human chose three across over four across (North America and Oceania cannot fill or fit it) and two rows of two (maps at 72%). Text is 10pt, and 9pt for the whole row in North America and Oceania, so "United States of America" stays in full. Zooming past 97% would crop the small countries at the edges.
+* **Open Issues:**
+    * Papua New Guinea loses about 3% off its northern tip.
+    * Unchecked on paper.
+    * The choices use `Math.random`, not the batch's own random source, as the arithmetic exercises do.

@@ -1,3 +1,3 @@
 # plan.md
 
-No active plan. The test run-time and generator-testing plan (roadmap items 5 and 6) finished on 2026-11-26; see the ledger in progress.md and the git history of this file. The division plan is in `plan-division.md`.
+No active plan. The map answer choices plan finished on 2026-12-26; see the ledger in progress.md. The division plan is in `plan-division.md`.

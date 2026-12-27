@@ -146,7 +146,7 @@ Card previews on the page sit outside this pipeline. Each draws at the card's CS
       chinese/     chinese-character-exercise.ts  chinese-words.ts  chinese-grid.ts  chinese-fonts.ts
       cursive/     cursive-exercise.ts  cursive-cards.ts  cursive-layout.ts  cursive-fonts.ts
       geography/   geography-exercise.ts  europe-asia-boundary.ts  region-map-exercise.ts  answer-line.ts
-                   region-map-data.ts  region-views.ts
+                   answer-choices.ts  region-map-data.ts  region-views.ts
   generator/   half-page-planner.ts  shuffled-deck.ts  randomization-and-difficulty-generator.ts
   settings/    topic-settings.ts  print-size.ts  saved-settings.ts     pure logic, no DOM
   ui/          topic-settings-panel.ts  print-size-panel.ts            DOM code

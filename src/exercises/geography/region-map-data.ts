@@ -63,7 +63,7 @@ const FRENCH_GUIANA_IDENTIFIER = '254';
 
 // A country must show at least this many square pixels inside the map box to be asked
 // about. Below it, Luxembourg is a rumour. Russia is exempt, because it is always large.
-const MINIMUM_TARGET_AREA = 20;
+const MINIMUM_TARGET_AREA = 18;
 
 // Loaded once at startup. Rendering stays synchronous, as the pipeline requires.
 let cachedRegionMapData: RegionMapData | null = null;

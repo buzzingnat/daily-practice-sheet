@@ -17,15 +17,17 @@ export interface MapBox {
     bottom: number;
 }
 
-// The map takes the middle; the title takes the top and the answer line the bottom.
+// The map takes the middle; the title takes the top, and the answer choices
+// and the answer line the bottom.
 // The box is taller than the continent exercise's, because Africa and South
 // America are portrait-shaped and need the room.
 const MAP_SIDE_MARGIN = 15;
-const MAP_TOP_MARGIN = 28;
-const MAP_BOTTOM_MARGIN = 24;
+const MAP_TOP_MARGIN = 26;
+const MAP_BOTTOM_MARGIN = 35;
 
-// The frame is fitted this far inside the box, so a cape or a coast never sits on the border.
-const FRAME_PADDING = 5;
+// The frame is fitted this far inside the box. Kept thin, because every point given to padding is
+// taken from the map: a few coasts brush the border, and Papua New Guinea loses its northern tip.
+const FRAME_PADDING = 2;
 
 // Hand-placed and tuned by eye. A point on the far side of the globe is dropped
 // by the fit without complaint, so a frame point that vanishes is a frame point to move.
