@@ -14,6 +14,8 @@ import { createRegionMapExercise, listRegionTargets } from '../exercises/geograp
 import { KanaCard, listKanaCards } from '../exercises/kana/kana-rows';
 import { createCursiveExercise } from '../exercises/cursive/cursive-exercise';
 import { CursiveCard, listCursiveCards } from '../exercises/cursive/cursive-cards';
+import { createSpellingExercise } from '../exercises/cursive/spelling-exercise';
+import { planSpellingSections } from './spelling-sections';
 import { ChineseCharacterCard, listChinesePracticeCards } from '../exercises/chinese/chinese-words';
 import { createChineseCharacterExercise } from '../exercises/chinese/chinese-character-exercise';
 import {
@@ -26,12 +28,15 @@ import {
     PopulatedRegion,
     QuadrantTopics,
     RandomSource,
+    SpellingSection,
     TopicKey,
     TopicSettings
 } from '../types';
 
 // Content that must take turns rather than trust to luck.
 export interface ContentDecks {
+    // Dealt in order, not shuffled: the list first and the check last
+    spellingSections: Iterator<SpellingSection>;
     kana: Record<KanaScript, ShuffledDeck<KanaCard>>;
     // Half new characters and half review, when there is anything to review
     chineseCharacters: ShuffledDeck<ChineseCharacterCard>;
@@ -54,6 +59,7 @@ export interface ExerciseFactories {
     createKanaExercise(card: KanaCard): QuadrantExercise;
     createChineseCharacterExercise(card: ChineseCharacterCard): QuadrantExercise;
     createCursiveExercise(card: CursiveCard, layout: CursiveLayoutName): QuadrantExercise;
+    createSpellingExercise(section: SpellingSection): QuadrantExercise;
     createFractionsExercise(level: GradeLevel): QuadrantExercise;
     createGeographyExercise(continent: Continent): QuadrantExercise;
     createCountryExercise(region: PopulatedRegion, countryIdentifier: string): QuadrantExercise;
@@ -109,7 +115,11 @@ export function createKanaDecks(
  * Builds fresh decks for one batch. Exported so a later task can keep one
  * set alive across clicks; for now every click starts with a new shuffle.
  */
-export function createContentDecks(random: RandomSource, settings: TopicSettings): ContentDecks {
+export function createContentDecks(
+    random: RandomSource,
+    settings: TopicSettings,
+    spellingQuadrantCount: number
+): ContentDecks {
     const countriesByRegion = new Map<PopulatedRegion, ShuffledDeck<string>>();
     settings.countries.regions.forEach((region) => {
         const identifiers = listRegionTargets(region).map((country) => country.identifier);
@@ -117,6 +127,7 @@ export function createContentDecks(random: RandomSource, settings: TopicSettings
     });
 
     return {
+        spellingSections: planSpellingSections(settings.spelling.words, spellingQuadrantCount, random).values(),
         kana: createKanaDecks(settings, random),
         chineseCharacters: createChineseCharacterDeck(
             settings.chineseCharacters.group, settings.chineseCharacters.scope, random
@@ -159,6 +170,12 @@ export function instantiateExercise(
         return factories.createChineseCharacterExercise(decks.chineseCharacters.drawNext());
     } else if (topic === 'cursiveLetters') {
         return factories.createCursiveExercise(decks.cursive.drawNext(), settings.cursiveLetters.layout);
+    } else if (topic === 'spelling') {
+        const nextSection = decks.spellingSections.next();
+        if (nextSection.done) {
+            throw new Error('The half-pages ask for more spelling than was planned.');
+        }
+        return factories.createSpellingExercise(nextSection.value);
     } else if (topic === 'fractions') {
         return factories.createFractionsExercise(settings.fractions.level);
     } else if (topic === 'continents') {
@@ -236,6 +253,9 @@ export function createWorkbookExerciseFactories(): ExerciseFactories {
         createCursiveExercise: (card: CursiveCard, layout: CursiveLayoutName): QuadrantExercise => {
             return createCursiveExercise(card.letter, layout);
         },
+        createSpellingExercise: (section: SpellingSection): QuadrantExercise => {
+            return createSpellingExercise(section);
+        },
         createGeographyExercise: (continent: Continent): QuadrantExercise => {
             // Map data was preloaded at startup, so this stays synchronous
             return createGeographyExercise(continent);
@@ -268,7 +288,8 @@ export function generateWorkbookBatch(
     }
 
     const plans = planHalfPages(selectedTopics, halfPageCount, random);
-    const decks = createContentDecks(random, settings);
+    const spellingQuadrantCount = plans.flat().filter((topic) => topic === 'spelling').length;
+    const decks = createContentDecks(random, settings, spellingQuadrantCount);
 
     const workbookBatch: HalfPageLayout[][] = [];
     let currentSheetHalfPages: HalfPageLayout[] = [];

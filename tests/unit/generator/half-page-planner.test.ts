@@ -16,6 +16,8 @@ const SAMPLE_SELECTIONS: TopicKey[][] = [
     TOPIC_KEYS.filter((topic, topicIndex) => topicIndex % 3 === 0),
     TOPIC_KEYS.slice(0, 5),
     TOPIC_KEYS.slice(0, 7),
+    ['addition', 'spelling'],
+    ['addition', 'fractions', 'hiragana', 'cursiveLetters', 'spelling', 'countries'],
     [...TOPIC_KEYS]
 ];
 

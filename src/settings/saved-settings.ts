@@ -60,6 +60,10 @@ export function parseSelectedTopics(storedText: string | null, maximumTopicCount
 export function parsePanelSelection(panel: PanelId, storedText: string | null): string[] {
     const specification = findPanelSpecification(panel);
     const stored = parseStringList(storedText);
+    // Typed text is kept as it was typed; reading it is the generator's business
+    if (specification.kind === 'text') {
+        return [stored[0] ?? ''];
+    }
     const offered = listChoices(specification).map((option) => option.value);
     const kept = offered.filter((value) => stored.includes(value));
     const trimmed = specification.kind === 'single' ? kept.slice(0, 1) : kept;

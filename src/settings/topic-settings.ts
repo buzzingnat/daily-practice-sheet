@@ -16,11 +16,13 @@ import {
     PanelId,
     POPULATED_REGIONS,
     PopulatedRegion,
+    SpellingWord,
     TopicKey,
     TopicSettings
 } from '../types';
 import { OptionWords } from '../text/message-catalog';
 import { getMessages } from '../text/messages';
+import { parseSpellingList } from './spelling-list';
 
 export interface ChoiceOption {
     // Compared in code
@@ -37,7 +39,8 @@ export interface PanelSpecification {
     // The topic whose button reveals this panel; a topic may own several panels
     topic: ConfigurableTopic;
     heading: string;
-    kind: 'single' | 'multiple';
+    // A text panel offers no options; its selection is one string, exactly as typed
+    kind: 'single' | 'multiple' | 'text';
     options: readonly ChoiceOption[];
     defaultValues: readonly string[];
     // Multiple choice only: the plural for the button summary, and whether an "All" chip is offered
@@ -219,6 +222,10 @@ export const PANEL_SPECIFICATIONS: readonly PanelSpecification[] = [
         options: CURSIVE_LAYOUT_OPTIONS, defaultValues: [DEFAULT_CURSIVE_LAYOUT], offersAll: false
     }),
     withPanelWords({
+        id: 'spelling', topic: 'spelling', kind: 'text',
+        options: [], defaultValues: [''], offersAll: false
+    }),
+    withPanelWords({
         id: 'countries', topic: 'countries', kind: 'multiple',
         options: REGION_OPTIONS, defaultValues: ['Africa'], offersAll: true
     })
@@ -262,6 +269,7 @@ export function createDefaultSelections(): PanelSelections {
         chineseScope: [...findPanelSpecification('chineseScope').defaultValues],
         cursiveLetters: [...findPanelSpecification('cursiveLetters').defaultValues],
         cursiveLayout: [...findPanelSpecification('cursiveLayout').defaultValues],
+        spelling: [...findPanelSpecification('spelling').defaultValues],
         countries: [...findPanelSpecification('countries').defaultValues]
     };
 }
@@ -368,6 +376,16 @@ function pickMultiplication(chosen: readonly string[]): MultiplicationSettings {
     return { mode: 'tables', factors };
 }
 
+// The typed words, or the sample list while there are none, so the topic always has something to print
+function resolveSpellingWords(selection: readonly string[]): SpellingWord[] {
+    const text = selection[0];
+    if (text === undefined) {
+        throw new Error('The spelling settings hold no valid text.');
+    }
+    const typedWords = parseSpellingList(text).words;
+    return typedWords.length > 0 ? typedWords : parseSpellingList(getMessages().ui.settings.spelling.sampleList).words;
+}
+
 /**
  * The one place strings become typed settings. Anything no list contains is
  * ignored, and a topic left with nothing valid throws.
@@ -393,12 +411,24 @@ export function resolveTopicSettings(selections: PanelSelections): TopicSettings
             groups: pickChosen(cursiveGroups, selections.cursiveLetters, 'cursiveLetters'),
             layout: pickLayout(selections.cursiveLayout, 'cursiveLayout')
         },
+        spelling: { words: resolveSpellingWords(selections.spelling) },
         countries: { regions: pickChosen(regions, selections.countries, 'countries') }
     };
 }
 
+/**
+ * A text panel in a few words: how many of its words will print, or that the sample ones will.
+ */
+export function summarizeTextPanel(specification: PanelSpecification, selections: PanelSelections): string {
+    const wordCount = parseSpellingList(selections[specification.id][0] ?? '').words.length;
+    return getMessages().ui.settings.spelling.summary(wordCount);
+}
+
 // A few words for one panel: the level, or how much of its list is chosen
 function summarizePanel(specification: PanelSpecification, selections: PanelSelections): string {
+    if (specification.kind === 'text') {
+        return summarizeTextPanel(specification, selections);
+    }
     const chosen = selections[specification.id];
     const choices = listChoices(specification);
     const chosenOptions = choices.filter((option) => chosen.includes(option.value));

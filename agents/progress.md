@@ -559,3 +559,15 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
 * **Decisions:** the human chose larger charts over also drawing kana at twice the detail in the PDF, which can follow if paper asks for it. The two images now total about 1.3 MB, up from about 0.6 MB.
 * **Open Issues:**
     * Unchecked on paper.
+
+### 2026-12-26 - Spelling words (Claude, with the human)
+* **Status:** Done on branch `spelling-words`, committed, not merged. The quick suite (280), the full suite (315), both type checks and the build pass.
+* **Accomplished:**
+    * A Spelling topic that practices one typed list of up to ten words across a printed set, one quadrant on every half-page: the list to trace, then tracing with definitions and trace-then-copy by turns, then a check in sets of five or more half-pages.
+    * A text box on the card, with a running word count and a note for each line that will not print as typed. It is a third kind of settings panel (`text`), so saving and summaries needed no path of their own.
+    * Definitions always print on two lines: smaller type first, an ellipsis last.
+    * A five half-page set with a twelve-letter word and a fifteen-word definition was typed into the page, made into a PDF and viewed. That caught guide lines drawn under the words, a key answer running into the next column and too faint a tracing grey, all fixed. The box was checked at phone width and after a reload.
+* **Decisions:** the human uses the sheets on weekends and breaks, as a supplement, and chose one spelling space per half-page; dropped missing-letter exercises; chose typed or pasted definitions over a built-in dictionary; and chose two lines with a warning over longer definitions.
+* **Open Issues:**
+    * Unchecked on paper, above all whether the small cursive in the full list is big enough to trace.
+    * No capitals, apostrophes or accents, and only one list is kept.

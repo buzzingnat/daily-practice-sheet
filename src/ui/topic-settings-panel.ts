@@ -8,6 +8,13 @@ import {
     PanelSpecification,
     toggleOption
 } from '../settings/topic-settings';
+import {
+    MAXIMUM_DEFINITION_WORDS,
+    MAXIMUM_SPELLING_WORDS,
+    MAXIMUM_WORD_LETTERS,
+    parseSpellingList,
+    SpellingProblem
+} from '../settings/spelling-list';
 import { TopicKey } from '../types';
 import { getMessages } from '../text/messages';
 
@@ -153,6 +160,97 @@ function buildMultipleChoice(
     return container;
 }
 
+function describeSpellingProblem(problem: SpellingProblem): string {
+    const words = getMessages().ui.settings.spelling;
+    if (problem.kind === 'unusable') {
+        return words.unusableLine(problem.text);
+    } else if (problem.kind === 'long-word') {
+        return words.longWord(problem.word, MAXIMUM_WORD_LETTERS);
+    } else if (problem.kind === 'repeated') {
+        return words.repeatedWord(problem.word);
+    } else if (problem.kind === 'too-many') {
+        return words.tooManyWords(problem.word, MAXIMUM_SPELLING_WORDS);
+    } else if (problem.kind === 'long-definition') {
+        return words.longDefinition(problem.word, problem.wordCount, MAXIMUM_DEFINITION_WORDS);
+    } else {
+        return words.longDefinitionWords(problem.word);
+    }
+}
+
+/**
+ * The spelling list's text box, with a running word count and a note for each line that will not
+ * print as typed. The notes arrive while the person types; the text itself is left alone.
+ */
+function buildTextEntry(
+    specification: PanelSpecification,
+    selections: PanelSelections,
+    onChange: () => void
+): HTMLElement {
+    const words = getMessages().ui.settings.spelling;
+    const container = document.createElement('div');
+
+    const hint = document.createElement('p');
+    hint.classList.add('settings-hint');
+    hint.id = `hint-${specification.id}`;
+    hint.textContent = words.hint;
+
+    const textBox = document.createElement('textarea');
+    textBox.classList.add('settings-text');
+    textBox.rows = MAXIMUM_SPELLING_WORDS;
+    textBox.setAttribute('aria-label', specification.heading);
+    textBox.setAttribute('aria-describedby', hint.id);
+    textBox.value = selections[specification.id][0] ?? '';
+
+    const wordCount = document.createElement('p');
+    wordCount.classList.add('settings-hint');
+
+    // Polite, so a screen reader finishes the letter being typed before mentioning the trouble
+    const problemList = document.createElement('ul');
+    problemList.classList.add('settings-problems');
+    problemList.setAttribute('aria-live', 'polite');
+
+    let shownProblems = '';
+    const showReading = (): void => {
+        const { words: keptWords, problems } = parseSpellingList(textBox.value);
+        wordCount.textContent = words.wordCount(keptWords.length, MAXIMUM_SPELLING_WORDS);
+        const notes = problems.map(describeSpellingProblem);
+        // Rewriting an unchanged list would have it read aloud at every keystroke
+        if (notes.join('\n') !== shownProblems) {
+            shownProblems = notes.join('\n');
+            problemList.replaceChildren(...notes.map((note) => {
+                const item = document.createElement('li');
+                item.textContent = note;
+                return item;
+            }));
+        }
+        problemList.hidden = notes.length === 0;
+    };
+
+    textBox.addEventListener('input', () => {
+        selections[specification.id] = [textBox.value];
+        showReading();
+        onChange();
+    });
+
+    showReading();
+    container.append(hint, textBox, wordCount, problemList);
+    return container;
+}
+
+function buildPanelControls(
+    specification: PanelSpecification,
+    selections: PanelSelections,
+    onChange: () => void
+): HTMLElement {
+    if (specification.kind === 'single') {
+        return buildSingleChoice(specification, selections, onChange);
+    } else if (specification.kind === 'multiple') {
+        return buildMultipleChoice(specification, selections, onChange);
+    } else {
+        return buildTextEntry(specification, selections, onChange);
+    }
+}
+
 function buildPanelFieldset(
     specification: PanelSpecification,
     selections: PanelSelections,
@@ -166,9 +264,7 @@ function buildPanelFieldset(
     legend.textContent = findPanelSpecification(specification.id).heading;
     fieldset.appendChild(legend);
 
-    fieldset.appendChild(specification.kind === 'single'
-        ? buildSingleChoice(specification, selections, onChange)
-        : buildMultipleChoice(specification, selections, onChange));
+    fieldset.appendChild(buildPanelControls(specification, selections, onChange));
     return fieldset;
 }
 

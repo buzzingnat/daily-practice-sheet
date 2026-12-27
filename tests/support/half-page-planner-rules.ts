@@ -45,6 +45,11 @@ export function countSameQuadrantRepeats(plans: readonly QuadrantTopics[]): numb
     return repeats;
 }
 
+// Spelling sits once on every half-page beside other topics, so the rules of sharing are for the rest
+function sharesSeats(topic: TopicKey, selection: readonly TopicKey[]): boolean {
+    return topic !== 'spelling' || selection.length === 1;
+}
+
 /**
  * The planner's rules, run over whatever selections and seeds the caller picks. The quick suite
  * runs a sample; the full suite runs every selection a human can click. The runs are planned once
@@ -92,7 +97,8 @@ export function describePlannerRules(title: string, runs: readonly PlannedRun[])
             const violations: string[] = [];
             runs.forEach((run) => {
                 run.plans.forEach((halfPage, halfPageIndex) => {
-                    const counts = Array.from(countBy(halfPage).values());
+                    const sharing = halfPage.filter((topic) => sharesSeats(topic, run.selection));
+                    const counts = Array.from(countBy(sharing).values());
                     if (Math.max(...counts) - Math.min(...counts) > 1) {
                         violations.push(`${describeHalfPage(run, halfPageIndex)}: uneven repeats (${counts.join(', ')})`);
                     }
@@ -104,14 +110,28 @@ export function describePlannerRules(title: string, runs: readonly PlannedRun[])
         test('never lets one topic get more than one appearance ahead across a run', () => {
             const violations: string[] = [];
             runs.forEach((run) => {
-                const runningCounts = new Map<TopicKey, number>(run.selection.map((topic) => [topic, 0]));
+                const runningCounts = new Map<TopicKey, number>(
+                    run.selection.filter((topic) => sharesSeats(topic, run.selection)).map((topic) => [topic, 0])
+                );
                 run.plans.forEach((halfPage, halfPageIndex) => {
-                    halfPage.forEach((topic) => {
+                    halfPage.filter((topic) => runningCounts.has(topic)).forEach((topic) => {
                         runningCounts.set(topic, (runningCounts.get(topic) || 0) + 1);
                     });
                     const counts = Array.from(runningCounts.values());
                     if (Math.max(...counts) - Math.min(...counts) > 1) {
                         violations.push(`${describeHalfPage(run, halfPageIndex)}: running counts drifted (${counts.join(', ')})`);
+                    }
+                });
+            });
+            expect(violations).toEqual([]);
+        });
+
+        test('seats spelling exactly once on every half-page beside other topics', () => {
+            const violations: string[] = [];
+            runs.filter((run) => run.selection.includes('spelling') && run.selection.length > 1).forEach((run) => {
+                run.plans.forEach((halfPage, halfPageIndex) => {
+                    if (countBy(halfPage).get('spelling') !== 1) {
+                        violations.push(`${describeHalfPage(run, halfPageIndex)}: spelling is not seated once`);
                     }
                 });
             });

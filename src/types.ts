@@ -4,7 +4,7 @@ export type GradeLevel = '1st' | '2nd' | '3rd';
 export const TOPIC_KEYS = [
     'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting',
     'setTime', 'tellTime', 'hiragana', 'katakana', 'chineseCharacters',
-    'cursiveLetters', 'continents', 'countries'
+    'cursiveLetters', 'spelling', 'continents', 'countries'
 ] as const;
 
 export type TopicKey = typeof TOPIC_KEYS[number];
@@ -76,10 +76,23 @@ export const CHINESE_SCOPES = ['up-to', 'only'] as const;
 
 export type ChineseScope = typeof CHINESE_SCOPES[number];
 
+// A word to spell, and what it means; the definition is empty when nobody supplied one
+export interface SpellingWord {
+    word: string;
+    definition: string;
+}
+
+// The four things a spelling quadrant can be: the whole list to trace, a few words to trace beside their
+// definitions, a few to trace and then copy, or the whole list again as blank lines
+export interface SpellingSection {
+    kind: 'list' | 'definitions' | 'copy' | 'check';
+    words: readonly SpellingWord[];
+}
+
 // Topics that come with a settings panel
 export const CONFIGURABLE_TOPICS = [
     'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'katakana', 'chineseCharacters',
-    'cursiveLetters', 'countries'
+    'cursiveLetters', 'spelling', 'countries'
 ] as const;
 
 export type ConfigurableTopic = typeof CONFIGURABLE_TOPICS[number];
@@ -87,7 +100,7 @@ export type ConfigurableTopic = typeof CONFIGURABLE_TOPICS[number];
 // Settings panels. A topic usually has one, named for the topic, but may have several.
 export const PANEL_IDS = [
     'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'katakana', 'chineseCharacters',
-    'chineseScope', 'cursiveLetters', 'cursiveLayout', 'countries'
+    'chineseScope', 'cursiveLetters', 'cursiveLayout', 'spelling', 'countries'
 ] as const;
 
 export type PanelId = typeof PANEL_IDS[number];
@@ -109,5 +122,6 @@ export interface TopicSettings {
     katakana: { rows: readonly KanaRow[] };
     chineseCharacters: { group: ChineseGroup; scope: ChineseScope };
     cursiveLetters: { groups: readonly CursiveGroup[]; layout: CursiveLayoutName };
+    spelling: { words: readonly SpellingWord[] };
     countries: { regions: readonly PopulatedRegion[] };
 }

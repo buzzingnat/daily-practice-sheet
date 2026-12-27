@@ -41,7 +41,9 @@ describe('PANEL_SPECIFICATIONS', () => {
             if (labels.some((label) => label.trim().length === 0) || new Set(labels).size !== labels.length) {
                 offenders.push(`${specification.id}: a label is blank or repeated`);
             }
-            if (specification.defaultValues.length === 0 || specification.defaultValues.some((value) => !values.includes(value))) {
+            // A text panel has nothing to choose from, and starts empty
+            const allowedDefaults = specification.kind === 'text' ? [''] : values;
+            if (specification.defaultValues.length === 0 || specification.defaultValues.some((value) => !allowedDefaults.includes(value))) {
                 offenders.push(`${specification.id}: a default is missing or is not one of the options`);
             }
             if (specification.heading.trim().length === 0) {
@@ -58,7 +60,7 @@ describe('PANEL_SPECIFICATIONS', () => {
                 if (specification.defaultValues.length !== 1 || specification.offersAll || specification.summaryNoun !== '') {
                     offenders.push(`${specification.id}: a single-choice panel needs one default, no All chip and no noun`);
                 }
-            } else if (specification.summaryNoun.trim().length === 0) {
+            } else if (specification.kind === 'multiple' && specification.summaryNoun.trim().length === 0) {
                 offenders.push(`${specification.id}: a multiple-choice panel needs a summary noun`);
             }
         });

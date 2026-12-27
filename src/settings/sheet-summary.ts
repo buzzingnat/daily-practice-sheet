@@ -3,7 +3,8 @@ import {
     findPanelSpecifications,
     listChoices,
     PanelSelections,
-    PanelSpecification
+    PanelSpecification,
+    summarizeTextPanel
 } from './topic-settings';
 import { TopicKey } from '../types';
 import { getMessages } from '../text/messages';
@@ -19,6 +20,9 @@ export interface SheetSummary {
 }
 
 function describePanel(specification: PanelSpecification, selections: PanelSelections, isShort: boolean): string {
+    if (specification.kind === 'text') {
+        return summarizeTextPanel(specification, selections);
+    }
     const summaryWords = getMessages().ui.summary;
     const choices = listChoices(specification);
     const chosen = choices.filter((option) => selections[specification.id].includes(option.value));
