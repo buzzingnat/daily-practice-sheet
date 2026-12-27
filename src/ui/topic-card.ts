@@ -2,6 +2,7 @@ import { PanelSelections } from '../settings/topic-settings';
 import { TopicKey, ViewMode } from '../types';
 import { getMessages } from '../text/messages';
 import { renderTopicSettings } from './topic-settings-panel';
+import { buildButton } from './form-controls';
 
 export interface TopicCard {
     element: HTMLElement;
@@ -119,9 +120,7 @@ export function createTopicCard(
     const name = document.createElement('h3');
     name.classList.add('topic-name');
     name.textContent = label;
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.classList.add('topic-toggle');
+    const toggle = buildButton('topic-toggle', '');
     toggle.setAttribute('aria-label', label);
     toggle.addEventListener('click', handlers.onToggle);
     header.appendChild(name);

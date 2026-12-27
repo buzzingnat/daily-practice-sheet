@@ -8,7 +8,7 @@ const LINE_COUNT = 2;
 export const DEFINITION_FONT_SIZES: readonly number[] = [9, 8.5, 8, 7.5, 7];
 const ELLIPSIS = '\u2026';
 
-function wrapWords(words: readonly string[], fits: (line: string) => boolean): string[] {
+export function wrapWords(words: readonly string[], fits: (line: string) => boolean): string[] {
     const lines: string[] = [];
     words.forEach((word) => {
         const lastLine = lines[lines.length - 1];

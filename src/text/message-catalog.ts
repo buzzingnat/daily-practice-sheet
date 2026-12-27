@@ -7,6 +7,8 @@ import {
     MultiplicationSettings,
     PanelId,
     PopulatedRegion,
+    SpellingGrade,
+    SpellingMode,
     TopicKey,
     ChineseGroup,
     ChineseScope
@@ -61,6 +63,10 @@ export interface MessageCatalog {
         nameLabel: string;
         dateLabel: string;
         answerKey: string;
+        // Leads the small list on a practice answer key, words following
+        allSpellingWords: string;
+        // An answer that sounds like other words, and which ones it is not
+        soundAlikeAnswer(word: string, soundAlikes: readonly string[]): string;
         // Printed in the speech bubble. The list must not be empty; the mascot cycles through it by half-page number.
         cheers: readonly string[];
         answerKeyCheer: string;
@@ -85,6 +91,9 @@ export interface MessageCatalog {
             katakanaCreditImage: string;
             katakanaCreditAuthor: string;
             katakanaCreditLicense: string;
+            spellingCreditList: string;
+            spellingCreditAuthors: string;
+            spellingCreditLicense: string;
         };
         // How a choice is told back to the person. Functions, so a language may join and punctuate in its own way.
         summary: {
@@ -143,7 +152,26 @@ export interface MessageCatalog {
             kanaRows: Record<KanaScript, Record<KanaRow, OptionWords>>;
             chineseGroups: Record<ChineseGroup, OptionWords>;
             chineseScopes: Record<ChineseScope, OptionWords>;
+            spellingGrades: Record<SpellingGrade, string>;
             spelling: {
+                // The switch between the two ways to choose words
+                modeQuestion: string;
+                modes: Record<SpellingMode, string>;
+                grade: string;
+                week: string;
+                // Mixed when the pattern ran short and others lent words
+                weekOption(weekNumber: number, patternName: string, isMixed: boolean): string;
+                theme: string;
+                themeOption(name: string): string;
+                themeNote(name: string): string;
+                useWords: string;
+                // What a week is made of. The first has nothing to review, and some patterns no exception.
+                weekNote(newPatterns: readonly string[], ruleBreaker: string | undefined, reviewWords: readonly string[]): string;
+                // Asked before a chosen list takes the place of the person's own words
+                replaceQuestion: string;
+                replace: string;
+                keep: string;
+                missingDefinitions(words: readonly string[]): string;
                 hint: string;
                 // The running count under the text box
                 wordCount(count: number, maximum: number): string;

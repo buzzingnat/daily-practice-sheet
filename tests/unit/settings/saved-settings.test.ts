@@ -4,6 +4,7 @@ import {
     HALF_PAGE_COUNT_KEY,
     panelSelectionKey,
     parseSavedSettings,
+    parseSpellingChoice,
     SavedSettings,
     SELECTED_TOPICS_KEY,
     VIEW_MODE_KEY
@@ -187,5 +188,16 @@ describe('parseSavedSettings round trip', () => {
             subtraction: original.subtraction,
             halfPageCount: original.halfPageCount
         });
+    });
+});
+
+describe('parseSpellingChoice', () => {
+    test('keeps what it can read, one part at a time, and falls back for the rest', () => {
+        const choice = { mode: 'theme', grade: '2nd', weeks: { '1st': 7, '2nd': 4 }, theme: 'Parts of a dog' };
+        expect(parseSpellingChoice(JSON.stringify(choice))).toEqual(choice);
+        const damaged = { mode: 'song', grade: '3rd', weeks: { '1st': 0, '2nd': '4', '3rd': 5, '4th': 1.5, '9th': 2 }, theme: 7 };
+        expect(parseSpellingChoice(JSON.stringify(damaged))).toEqual({ mode: 'grade', grade: '3rd', weeks: { '3rd': 5 }, theme: '' });
+        const first = { mode: 'grade', grade: '1st', weeks: {}, theme: '' };
+        expect(['{not json', '"text"', 'null', '{"weeks":null}', null].map(parseSpellingChoice)).toEqual([first, first, first, first, first]);
     });
 });

@@ -335,6 +335,28 @@ button:disabled {
     margin: 0 0 6px;
 }
 
+.settings-chooser .choice-row {
+    margin-top: 6px;
+}
+
+.settings-dropdown {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
+}
+
+/* Starts at nothing and grows, or the longest pattern name would push the card off a phone */
+.settings-dropdown select {
+    flex: 1 1 0;
+    width: 0;
+    max-width: 24em;
+}
+
+.settings-chooser .settings-hint {
+    margin: 6px 0;
+}
+
 /* Sixteen pixels or more, or an iPhone zooms the page to meet the text */
 .settings-text {
     display: block;
@@ -548,7 +570,8 @@ button:disabled {
 }
 
 /* Full size, since an iPhone zooms the whole page at the touch of any smaller control */
-.answer-placement select {
+.answer-placement select,
+.settings-dropdown select {
     padding: 4px;
     font: inherit;
     font-size: 1rem;

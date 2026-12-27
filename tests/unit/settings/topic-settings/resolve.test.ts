@@ -5,6 +5,24 @@ import { MAXIMUM_SPELLING_WORDS } from '../../../../src/settings/spelling-list';
 import { GRADE_LEVELS, LEVEL_TOPICS, LevelTopics, selectionsWith } from '../../../support/panel-selections';
 
 describe('resolveTopicSettings', () => {
+    test('defines a typed word from the dictionary only when the person did not', () => {
+        const { words } = resolveTopicSettings(selectionsWith({ spelling: ["it's\ncat: my own words\nzyzzyva"] })).spelling;
+        expect(words).toEqual([
+            { word: 'it\u2019s', definition: expect.stringMatching(/./), soundAlikes: ['its'] },
+            { word: 'cat', definition: 'my own words' },
+            { word: 'zyzzyva', definition: '' }
+        ]);
+    });
+
+    test('takes a capital for a name, unless the dictionary has it too', () => {
+        const { words } = resolveTopicSettings(selectionsWith({ spelling: ['Rice\nrice\nMonday\nmonday'] })).spelling;
+        expect(words.map(({ word, definition }) => [word, definition !== ''])).toEqual([
+            ['Rice', false], ['rice', true], ['Monday', true], ['monday', true]
+        ]);
+        const [typedSmall] = resolveTopicSettings(selectionsWith({ spelling: ['i'] })).spelling.words;
+        expect(typedSmall?.soundAlikes).toContain('eye');
+    });
+
     test('turns the defaults into typed settings', () => {
         expect(resolveTopicSettings(createDefaultSelections())).toEqual({
             fractions: { level: '1st' },

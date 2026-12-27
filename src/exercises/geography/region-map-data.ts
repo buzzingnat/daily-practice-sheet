@@ -69,6 +69,10 @@ const MINIMUM_TARGET_AREA = 18;
 let cachedRegionMapData: RegionMapData | null = null;
 
 function toPopulatedRegion(continent: Continent): PopulatedRegion | undefined {
+    // New Zealand and Fiji would object to being countries of Australia
+    if (continent === 'Australia') {
+        return 'Oceania';
+    }
     return POPULATED_REGIONS.find((region) => region === continent);
 }
 

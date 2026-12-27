@@ -29,6 +29,11 @@ test('practices all ten words before the check in five sections, never one twice
     expect(offenders).toEqual([]);
 });
 
+test('hands every section the whole list, for the answer key', () => {
+    const sections = planSpellingSections(TEN_WORDS, 6, createSeededRandom(1));
+    expect(sections.filter((section) => section.allWords.length !== TEN_WORDS.length)).toEqual([]);
+});
+
 test('fills only as many rows as a short list has words', () => {
     const twoWords = TEN_WORDS.slice(0, 2);
     const sizes = planSpellingSections(twoWords, 5, createSeededRandom(1)).map((section) => section.words.length);

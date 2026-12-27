@@ -23,6 +23,7 @@ import {
 import { OptionWords } from '../text/message-catalog';
 import { getMessages } from '../text/messages';
 import { parseSpellingList } from './spelling-list';
+import { completeSpellingWord } from './spelling-word-lookup';
 
 export interface ChoiceOption {
     // Compared in code
@@ -383,7 +384,8 @@ function resolveSpellingWords(selection: readonly string[]): SpellingWord[] {
         throw new Error('The spelling settings hold no valid text.');
     }
     const typedWords = parseSpellingList(text).words;
-    return typedWords.length > 0 ? typedWords : parseSpellingList(getMessages().ui.settings.spelling.sampleList).words;
+    const words = typedWords.length > 0 ? typedWords : parseSpellingList(getMessages().ui.settings.spelling.sampleList).words;
+    return words.map(completeSpellingWord);
 }
 
 /**

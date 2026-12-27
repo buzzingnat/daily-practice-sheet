@@ -72,6 +72,8 @@ export const english: MessageCatalog = {
         nameLabel: 'Name:',
         dateLabel: 'Date:',
         answerKey: 'ANSWER KEY',
+        allSpellingWords: 'All words:',
+        soundAlikeAnswer: (word, soundAlikes) => `${word} (not ${soundAlikes.join(' or ')})`,
         // Seven cheers against eight animals: no pair of animal and cheer repeats until 56 half-pages have gone by
         cheers: [
             'You can do it!',
@@ -101,7 +103,10 @@ export const english: MessageCatalog = {
             hiraganaCreditLicense: 'CC BY-SA 3.0',
             katakanaCreditImage: 'Katakana stroke order',
             katakanaCreditAuthor: ' by Paganetz, with corrections, ',
-            katakanaCreditLicense: 'CC BY-SA 3.0'
+            katakanaCreditLicense: 'CC BY-SA 3.0',
+            spellingCreditList: 'Spelling words',
+            spellingCreditAuthors: ' from Simple English Wikipedia, after C. K. Ogden, with changes, ',
+            spellingCreditLicense: 'CC BY-SA 4.0'
         },
         summary: {
             nothingChosen: 'Nothing chosen yet. Add a topic below.',
@@ -229,8 +234,35 @@ export const english: MessageCatalog = {
                 'up-to': { label: 'This group and earlier', shortLabel: 'And earlier' },
                 'only': { label: 'Only this group', shortLabel: 'Only' }
             },
+            spellingGrades: {
+                'preschool': 'Preschool: sound it out',
+                'kindergarten': 'Kindergarten: sight words',
+                '1st': '1st grade',
+                '2nd': '2nd grade',
+                '3rd': '3rd grade',
+                '4th': '4th grade',
+                '5th': '5th grade'
+            },
             spelling: {
-                hint: 'One word per line. Add a short definition after a colon, like "friend: a person you like".',
+                modeQuestion: 'Words',
+                modes: { grade: 'By grade', theme: 'By theme' },
+                grade: 'Level',
+                week: 'Week',
+                weekOption: (weekNumber, patternName, isMixed) => `Week ${weekNumber}: ${patternName}${isMixed ? ', and more' : ''}`,
+                theme: 'Theme',
+                themeOption: (name) => name,
+                themeNote: (name) => `Theme: ${name}.`,
+                useWords: 'Use these words',
+                weekNote: (newPatterns, ruleBreaker, reviewWords) => [
+                    `New: ${newPatterns.join('; ')}.`,
+                    ...(ruleBreaker !== undefined ? [`Rule breaker: ${ruleBreaker}.`] : []),
+                    ...(reviewWords.length > 0 ? [`Review: ${reviewWords.join(', ')}.`] : [])
+                ].join(' '),
+                replaceQuestion: 'Replace the words in the box?',
+                replace: 'Replace them',
+                keep: 'Keep my words',
+                missingDefinitions: (words) => `No definition yet for ${words.join(', ')}, so a line to write one on will print.`,
+                hint: 'Type your own, or choose a list to fill the box. One word or name per line, printed with the capitals you give it. Add a short definition after a colon, like "friend: a person you like".',
                 wordCount: (count, maximum) => (count === 0 ? 'No words yet, so sample words will print.' : `${count} of ${maximum} words`),
                 sampleList: [
                     'friend: a person you like and enjoy spending time with',
@@ -245,7 +277,7 @@ export const english: MessageCatalog = {
                     'enough: as much as you need'
                 ].join('\n'),
                 summary: (count) => (count === 0 ? 'sample words' : `${count} ${count === 1 ? 'word' : 'words'}`),
-                unusableLine: (text) => `"${text}" was left out. Use one word per line, letters a to z only, with a colon before the definition.`,
+                unusableLine: (text) => `"${text}" cannot be printed, so it was left out. Use one word or name per line, without numbers or unusual letters, and a colon before the definition.`,
                 longWord: (word, maximumLetters) => `"${word}" was left out. Words can have up to ${maximumLetters} letters.`,
                 repeatedWord: (word) => `"${word}" is listed twice, so the second one was left out.`,
                 tooManyWords: (word, maximumWords) => `"${word}" was left out. A list can have up to ${maximumWords} words.`,
