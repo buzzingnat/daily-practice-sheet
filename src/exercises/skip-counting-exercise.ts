@@ -6,7 +6,7 @@ import {
     COLOR_LIGHT_GREY,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
-import { pickRandomWithRareZero } from './problem-numbers';
+import { pickBetween, pickRandomWithRareZero } from './problem-numbers';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
 import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
@@ -44,10 +44,6 @@ const LEVEL_RULES: Record<GradeLevel, LevelRules> = {
         largestTerm: 999, blanksPerRow: 3, needsNeighboringGivens: false
     }
 };
-
-function pickBetween(smallest: number, largest: number, random: RandomSource): number {
-    return Math.floor(random() * (largest - smallest + 1)) + smallest;
-}
 
 function pickFrom(numbers: readonly number[], random: RandomSource): number {
     return numbers[Math.floor(random() * numbers.length)] as number;

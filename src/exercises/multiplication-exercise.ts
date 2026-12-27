@@ -1,17 +1,13 @@
 import { QuadrantExercise, QuadrantContext } from '../worksheet/worksheet-layout';
 import { getMessages } from '../text/messages';
 import { MultiplicationSettings, RandomSource } from '../types';
-import { pickFromWithRareZero } from './problem-numbers';
+import { pickBetween, pickFromWithRareZero } from './problem-numbers';
 import { drawStackedProblems, StackedProblem } from './stacked-problems';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
 import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 const PROBLEMS_COUNT = 3;
 const LARGEST_TABLE_FACTOR = 12;
-
-function pickBetween(smallest: number, largest: number, random: RandomSource): number {
-    return Math.floor(random() * (largest - smallest + 1)) + smallest;
-}
 
 /**
  * Generates unique multiplication problems. Times tables draw both factors from

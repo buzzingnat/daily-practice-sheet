@@ -4,6 +4,13 @@ import { RandomSource } from '../types';
 const ZERO_WEIGHT = 0.25;
 
 /**
+ * Picks a whole number from smallest to largest, both included, with no favorites.
+ */
+export function pickBetween(smallest: number, largest: number, random: RandomSource): number {
+    return Math.floor(random() * (largest - smallest + 1)) + smallest;
+}
+
+/**
  * Picks a whole number from 0 to maxInclusive. Every number from 1 up is equally
  * likely, and 0 is rarer than all of them. When 0 is the only choice, it gets the job.
  */

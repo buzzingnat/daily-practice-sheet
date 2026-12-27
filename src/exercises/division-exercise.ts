@@ -6,6 +6,7 @@ import {
     COLOR_LIGHT_GREY,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
+import { pickBetween } from './problem-numbers';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
 import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
@@ -18,10 +19,6 @@ const PROBLEMS_COUNT = 3;
 const SMALLEST_THREE_DIGIT_NUMBER = 100;
 const LARGEST_TWO_DIGIT_QUOTIENT = 99;
 const LARGEST_THREE_DIGIT_NUMBER = 999;
-
-function pickBetween(smallest: number, largest: number, random: RandomSource): number {
-    return Math.floor(random() * (largest - smallest + 1)) + smallest;
-}
 
 /**
  * Generates unique division problems that come out even. The divisor and the quotient are chosen
