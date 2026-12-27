@@ -1,6 +1,6 @@
 import { createDefaultSelections, findPanelSpecification, listChoices, PanelSelections } from './topic-settings';
 import { clampHalfPageCount, DEFAULT_HALF_PAGES } from './print-size';
-import { PANEL_IDS, PanelId, TOPIC_KEYS, TopicKey, VIEW_MODES, ViewMode } from '../types';
+import { ANSWER_PLACEMENTS, AnswerPlacement, PANEL_IDS, PanelId, TOPIC_KEYS, TopicKey, VIEW_MODES, ViewMode } from '../types';
 
 // One key per setting. The version sits in the key, so a change of shape can move to
 // v2 and leave the old values to gather dust rather than be misread.
@@ -8,6 +8,7 @@ const KEY_PREFIX = 'daily-practice-sheet.v1';
 export const SELECTED_TOPICS_KEY = `${KEY_PREFIX}.selected-topics`;
 export const HALF_PAGE_COUNT_KEY = `${KEY_PREFIX}.half-page-count`;
 export const VIEW_MODE_KEY = `${KEY_PREFIX}.view-mode`;
+export const ANSWER_PLACEMENT_KEY = `${KEY_PREFIX}.answer-placement`;
 
 export function panelSelectionKey(panel: PanelId): string {
     return `${KEY_PREFIX}.panel.${panel}`;
@@ -18,6 +19,7 @@ export interface SavedSettings {
     panelSelections: PanelSelections;
     halfPageCount: number;
     viewMode: ViewMode;
+    answerPlacement: AnswerPlacement;
 }
 
 // Hands back the stored text for a key, or null when there is none to be had
@@ -76,6 +78,11 @@ export function parseViewMode(storedText: string | null): ViewMode {
     return VIEW_MODES.find((mode) => mode === parsed) ?? 'normal';
 }
 
+export function parseAnswerPlacement(storedText: string | null): AnswerPlacement {
+    const parsed = parseJson(storedText);
+    return ANSWER_PLACEMENTS.find((placement) => placement === parsed) ?? 'at-the-end';
+}
+
 /**
  * Pure apart from the reader it is given, so the check script can run it under Node
  * with a Map standing in for the browser.
@@ -89,7 +96,8 @@ export function parseSavedSettings(readStoredText: StoredTextReader, maximumTopi
         selectedTopics: parseSelectedTopics(readStoredText(SELECTED_TOPICS_KEY), maximumTopicCount),
         panelSelections,
         halfPageCount: parseHalfPageCount(readStoredText(HALF_PAGE_COUNT_KEY)),
-        viewMode: parseViewMode(readStoredText(VIEW_MODE_KEY))
+        viewMode: parseViewMode(readStoredText(VIEW_MODE_KEY)),
+        answerPlacement: parseAnswerPlacement(readStoredText(ANSWER_PLACEMENT_KEY))
     };
 }
 
@@ -132,4 +140,8 @@ export function saveHalfPageCount(halfPageCount: number): void {
 
 export function saveViewMode(viewMode: ViewMode): void {
     writeToLocalStorage(VIEW_MODE_KEY, viewMode);
+}
+
+export function saveAnswerPlacement(answerPlacement: AnswerPlacement): void {
+    writeToLocalStorage(ANSWER_PLACEMENT_KEY, answerPlacement);
 }

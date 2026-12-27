@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+    ANSWER_PLACEMENT_KEY,
     HALF_PAGE_COUNT_KEY,
     panelSelectionKey,
     parseSavedSettings,
@@ -31,6 +32,7 @@ describe('parseSavedSettings with an empty store', () => {
     test('gives the default half-page count', () => {
         expect(empty.halfPageCount).toBe(DEFAULT_HALF_PAGES);
         expect(empty.viewMode).toBe('normal');
+        expect(empty.answerPlacement).toBe('at-the-end');
     });
 
     test('gives every panel its default', () => {
@@ -54,6 +56,10 @@ describe('parseSavedSettings with malformed values', () => {
     test('gives the default for a non-numeric count', () => {
         expect(garbled.halfPageCount).toBe(DEFAULT_HALF_PAGES);
         expect(parseFrom({ [VIEW_MODE_KEY]: '"huge"' }).viewMode).toBe('normal');
+    });
+
+    test('gives answers at the end for a placement it does not know', () => {
+        expect(parseFrom({ [ANSWER_PLACEMENT_KEY]: '"up-the-chimney"' }).answerPlacement).toBe('at-the-end');
     });
 
     test('gives the panel default for a value that is not a list', () => {
@@ -147,7 +153,8 @@ describe('parseSavedSettings round trip', () => {
         cursiveLayout: ['two-lines'],
         subtraction: ['2nd'],
         halfPageCount: 7,
-        viewMode: 'compact'
+        viewMode: 'compact',
+        answerPlacement: 'on-the-back'
     };
     const roundTrip = parseFrom({
         [SELECTED_TOPICS_KEY]: JSON.stringify(original.selectedTopics),
@@ -156,12 +163,14 @@ describe('parseSavedSettings round trip', () => {
         [panelSelectionKey('cursiveLayout')]: JSON.stringify(original.cursiveLayout),
         [panelSelectionKey('subtraction')]: JSON.stringify(original.subtraction),
         [HALF_PAGE_COUNT_KEY]: JSON.stringify(original.halfPageCount),
-        [VIEW_MODE_KEY]: JSON.stringify(original.viewMode)
+        [VIEW_MODE_KEY]: JSON.stringify(original.viewMode),
+        [ANSWER_PLACEMENT_KEY]: JSON.stringify(original.answerPlacement)
     });
 
     test('keeps every valid saved value', () => {
         expect({
             viewMode: roundTrip.viewMode,
+            answerPlacement: roundTrip.answerPlacement,
             selectedTopics: roundTrip.selectedTopics,
             hiragana: roundTrip.panelSelections.hiragana,
             cursiveLetters: roundTrip.panelSelections.cursiveLetters,
@@ -170,6 +179,7 @@ describe('parseSavedSettings round trip', () => {
             halfPageCount: roundTrip.halfPageCount
         }).toEqual({
             viewMode: original.viewMode,
+            answerPlacement: original.answerPlacement,
             selectedTopics: original.selectedTopics,
             hiragana: original.hiragana,
             cursiveLetters: original.cursiveLetters,

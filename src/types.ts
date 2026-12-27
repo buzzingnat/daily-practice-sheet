@@ -14,6 +14,11 @@ export const VIEW_MODES = ['normal', 'compact'] as const;
 
 export type ViewMode = typeof VIEW_MODES[number];
 
+// Where the answer pages go: after all the questions, or each behind its own sheet when printed double-sided.
+export const ANSWER_PLACEMENTS = ['at-the-end', 'on-the-back'] as const;
+
+export type AnswerPlacement = typeof ANSWER_PLACEMENTS[number];
+
 // A source of numbers in [0, 1). Checks pass a seeded one in place of Math.random,
 // because a test that changes its mind every run proves very little.
 export type RandomSource = () => number;

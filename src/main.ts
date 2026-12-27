@@ -21,7 +21,7 @@ import { createPlaceholderExercise, createBlankExercise } from './utils';
 import { loadGeographyData, createGeographyExercise } from './exercises/geography/geography-exercise';
 import { loadRegionMapData } from './exercises/geography/region-map-data';
 import { createRegionMapExercise } from './exercises/geography/region-map-exercise';
-import { TOPIC_KEYS, TopicKey, ViewMode } from './types';
+import { AnswerPlacement, TOPIC_KEYS, TopicKey, ViewMode } from './types';
 import { KANA_IMAGE_URL, COLOR_MEDIUM_GREY, COLOR_WHITE, MAXIMUM_TOPIC_COUNT } from './constants';
 import {
     findConfigurableTopic,
@@ -32,7 +32,7 @@ import { buildTopicExample, ExampleSpecification } from './generator/example-spe
 import { createTopicCard, TopicCard } from './ui/topic-card';
 import { createSummaryBar, SummaryBar } from './ui/summary-bar';
 import { describeSheet, describeTopicDetail } from './settings/sheet-summary';
-import { loadSavedSettings, saveHalfPageCount, savePanelSelections, saveSelectedTopics, saveViewMode } from './settings/saved-settings';
+import { loadSavedSettings, saveAnswerPlacement, saveHalfPageCount, savePanelSelections, saveSelectedTopics, saveViewMode } from './settings/saved-settings';
 
 
 // Whatever the user chose last visit, checked against what still exists
@@ -75,6 +75,9 @@ let halfPageCount = savedSettings.halfPageCount;
 // Full cards, or thumbnails with short text
 let viewMode: ViewMode = savedSettings.viewMode;
 
+// Answer pages after all the questions, or each on the back of its own sheet
+let answerPlacement: AnswerPlacement = savedSettings.answerPlacement;
+
 const topicCards = new Map<TopicKey, TopicCard>();
 let summaryBar: SummaryBar | undefined;
 
@@ -101,7 +104,8 @@ function makeRandomizedWorksheetBatch(): void {
             getSelectedTopics(),
             resolveTopicSettings(panelSelections),
             halfPageCount
-        )
+        ),
+        answerPlacement
     );
 }
 
@@ -234,6 +238,7 @@ function refreshSummaryBar(): void {
         maximumTopicCount: MAXIMUM_TOPIC_COUNT,
         halfPageCount,
         viewMode,
+        answerPlacement,
         fullSummary: summary.full,
         shortSummary: summary.short
     });
@@ -287,6 +292,12 @@ function changeHalfPageCount(newCount: number): void {
     refreshSummaryBar();
 }
 
+function changeAnswerPlacement(nextAnswerPlacement: AnswerPlacement): void {
+    answerPlacement = nextAnswerPlacement;
+    saveAnswerPlacement(answerPlacement);
+    refreshSummaryBar();
+}
+
 function renderMainInitial() {
     const mainElement = document.getElementsByTagName('main')[0];
     if (!mainElement) return Error('No main element found in DOM.');
@@ -323,12 +334,14 @@ function renderMainInitial() {
             maximumTopicCount: MAXIMUM_TOPIC_COUNT,
             halfPageCount,
             viewMode,
+            answerPlacement,
             fullSummary: '',
             shortSummary: ''
         },
         {
             onViewModeChange: changeViewMode,
             onHalfPageCountChange: changeHalfPageCount,
+            onAnswerPlacementChange: changeAnswerPlacement,
             onMake: makeRandomizedWorksheetBatch
         }
     );

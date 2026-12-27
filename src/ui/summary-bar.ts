@@ -5,13 +5,14 @@ import {
     MAXIMUM_HALF_PAGES,
     MINIMUM_HALF_PAGES
 } from '../settings/print-size';
-import { ViewMode } from '../types';
+import { ANSWER_PLACEMENTS, AnswerPlacement, ViewMode } from '../types';
 
 export interface SummaryBarState {
     selectedTopicCount: number;
     maximumTopicCount: number;
     halfPageCount: number;
     viewMode: ViewMode;
+    answerPlacement: AnswerPlacement;
     fullSummary: string;
     shortSummary: string;
 }
@@ -19,6 +20,7 @@ export interface SummaryBarState {
 export interface SummaryBarHandlers {
     onViewModeChange(viewMode: ViewMode): void;
     onHalfPageCountChange(halfPageCount: number): void;
+    onAnswerPlacementChange(answerPlacement: AnswerPlacement): void;
     onMake(): void;
 }
 
@@ -67,7 +69,7 @@ function buildStepperButton(label: string, text: string): HTMLButtonElement {
 
 /**
  * The fixed bar at the foot of the screen: a count line, the summary of every
- * chosen setting, then the view toggle and the Make button. The summary reads
+ * chosen setting, then the view toggle, where the answers go and the Make button. The summary reads
  * whole in the normal view; in the compact view it is one abbreviated line that
  * a chevron opens to the whole text. A ^ in the top right corner shrinks the bar
  * to one row. The bar keeps no choices of its own beyond those open or shut states; main.ts owns them and calls update.
@@ -150,9 +152,31 @@ export function createSummaryBar(initialState: SummaryBarState, handlers: Summar
     makeButton.classList.add('make-button');
     makeButton.textContent = words.make;
     makeButton.addEventListener('click', handlers.onMake);
-    buttonRow.append(viewToggle, makeButton);
+    const answerLabel = document.createElement('label');
+    answerLabel.classList.add('answer-placement');
+    const answerSelect = document.createElement('select');
+    ANSWER_PLACEMENTS.forEach((answerPlacement) => {
+        const option = document.createElement('option');
+        option.value = answerPlacement;
+        option.textContent = words.answerPlacements[answerPlacement];
+        answerSelect.appendChild(option);
+    });
+    answerSelect.addEventListener('change', () => {
+        const chosen = ANSWER_PLACEMENTS.find((answerPlacement) => answerPlacement === answerSelect.value);
+        if (chosen) {
+            handlers.onAnswerPlacementChange(chosen);
+        }
+    });
+    answerLabel.append(words.answers, answerSelect);
+    buttonRow.append(viewToggle, answerLabel, makeButton);
 
-    element.append(countRow, summaryRow, buttonRow);
+    // Flipped on the short edge, the answers stand on their heads behind somebody else's questions
+    const flipReminder = document.createElement('p');
+    flipReminder.classList.add('flip-reminder');
+    flipReminder.id = 'flip-reminder';
+    flipReminder.textContent = words.flipReminder;
+
+    element.append(countRow, summaryRow, buttonRow, flipReminder);
 
     const changeHalfPages = (requested: number): void => {
         handlers.onHalfPageCountChange(clampHalfPageCount(requested));
@@ -202,6 +226,15 @@ export function createSummaryBar(initialState: SummaryBarState, handlers: Summar
         viewButtons.forEach((button, viewMode) => {
             button.setAttribute('aria-pressed', String(viewMode === state.viewMode));
         });
+        answerSelect.value = state.answerPlacement;
+        const needsFlipReminder = state.answerPlacement === 'on-the-back';
+        flipReminder.hidden = !needsFlipReminder;
+        // A screen reader reads a description even when it is hidden, so the tie goes when the reminder does
+        if (needsFlipReminder) {
+            answerSelect.setAttribute('aria-describedby', flipReminder.id);
+        } else {
+            answerSelect.removeAttribute('aria-describedby');
+        }
         makeButton.disabled = state.selectedTopicCount === 0;
     }
 

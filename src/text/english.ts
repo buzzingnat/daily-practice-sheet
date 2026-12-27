@@ -119,6 +119,9 @@ export const english: MessageCatalog = {
             showLess: 'Show less',
             showFullSummary: 'Show full summary',
             make: 'Make',
+            answers: 'Key',
+            answerPlacements: { 'at-the-end': 'At the end', 'on-the-back': 'On the back' },
+            flipReminder: 'Print double-sided, flipping on the long edge.',
             topicsAndPages: (topicCount, maximumTopicCount, pageCount) => {
                 return `${topicCount} of ${maximumTopicCount} topics - ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`;
             }
