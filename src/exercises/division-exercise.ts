@@ -7,6 +7,7 @@ import {
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 export interface DivisionProblem {
     dividend: number;
@@ -133,12 +134,5 @@ export function createDivisionExercise(
         });
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

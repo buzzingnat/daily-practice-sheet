@@ -11,6 +11,7 @@ import { areCursiveFontsLoaded, measureFontMetrics, measureLetterInk } from './c
 import { FontMetrics } from './cursive-layout';
 import { fitDefinition, wrapWords } from './definition-fit';
 import { drawExerciseTitle } from '../../worksheet/exercise-title';
+import { createAnswerableExercise } from '../../worksheet/answerable-exercise';
 
 const LEFT_EDGE = 15;
 const RIGHT_EDGE = 251;
@@ -179,10 +180,7 @@ export function createSpellingExercise(section: SpellingSection): QuadrantExerci
                 }
             });
         };
-        return {
-            render: (quadrantContext: QuadrantContext): void => drawCheck(quadrantContext, false),
-            renderAnswers: (quadrantContext: QuadrantContext): void => drawCheck(quadrantContext, true)
-        };
+        return createAnswerableExercise(drawCheck);
     }
 
     if (section.kind === 'list') {
@@ -212,8 +210,5 @@ export function createSpellingExercise(section: SpellingSection): QuadrantExerci
             drawAllWords(context, section.allWords);
         }
     };
-    return {
-        render: (quadrantContext: QuadrantContext): void => drawPractice(quadrantContext, false),
-        renderAnswers: (quadrantContext: QuadrantContext): void => drawPractice(quadrantContext, true)
-    };
+    return createAnswerableExercise(drawPractice);
 }

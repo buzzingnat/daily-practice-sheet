@@ -7,6 +7,7 @@ import {
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 export type ClockType = 'telling' | 'setting';
 
@@ -186,12 +187,5 @@ export function createClockExercise(
         drawAnswerBox(context, clockType, displayLabel, showAnswers);
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

@@ -8,6 +8,7 @@ import {
 } from '../constants';
 import { pickRandomWithRareZero } from './problem-numbers';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 export interface SkipCountingRow {
     // All six numbers, as the answer key shows them
@@ -179,12 +180,5 @@ export function createSkipCountingExercise(
         });
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

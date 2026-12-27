@@ -9,6 +9,7 @@ import { getRegionMapData, RegionCountry } from './region-map-data';
 import { createRegionProjection, getMapBox } from './region-views';
 import { PopulatedRegion, RandomSource } from '../../types';
 import { drawExerciseTitle } from '../../worksheet/exercise-title';
+import { createAnswerableExercise } from '../../worksheet/answerable-exercise';
 
 const HIGHLIGHT_FILL = COLOR_MEDIUM_GREY;
 const OUTLINE_STROKE = COLOR_BLACK;
@@ -169,12 +170,5 @@ export function createRegionMapExercise(
         drawAnswerLine(context, width, height, getMessages().worksheet.countryAnswerLabel, showAnswers ? target.name : undefined);
     };
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

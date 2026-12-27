@@ -8,6 +8,7 @@ import {
 } from '../constants';
 import { pickRandomWithRareZero } from './problem-numbers';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 export interface SubtractionProblem {
     topNumber: number;
@@ -136,12 +137,5 @@ export function createSubtractionExercise(
         }
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

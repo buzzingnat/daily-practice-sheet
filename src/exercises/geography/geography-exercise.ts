@@ -16,6 +16,7 @@ import { COLOR_BLACK, COLOR_MEDIUM_GREY } from '../../constants';
 import { traceAsiaSideRegion, traceEuropeSideRegion, traceUralBoundary } from './europe-asia-boundary';
 import { RandomSource } from '../../types';
 import { drawExerciseTitle } from '../../worksheet/exercise-title';
+import { createAnswerableExercise } from '../../worksheet/answerable-exercise';
 
 export const CONTINENTS = [
     'Africa',
@@ -424,12 +425,5 @@ export function createGeographyExercise(
         drawAnswerLine(context, width, height, getMessages().worksheet.continentAnswerLabel, showAnswers ? targetContinent : undefined);
     };
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

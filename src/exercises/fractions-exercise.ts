@@ -7,6 +7,7 @@ import {
     EXERCISE_FRACTION_ANSWER_FONT
 } from '../constants';
 import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 interface FractionProblem {
     numerator: number;
@@ -175,12 +176,5 @@ export function createFractionsExercise(
         drawFractionStructureInput(context, rightCenterX, centerY + circleRadius + 10, showAnswers ? rightProblem : undefined);
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }
