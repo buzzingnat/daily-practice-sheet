@@ -2,7 +2,7 @@ import { SpellingWord } from '../types';
 
 // The spelling check prints one numbered line per word, and ten is all the quadrant holds
 export const MAXIMUM_SPELLING_WORDS = 10;
-export const MAXIMUM_WORD_LETTERS = 12;
+export const MAXIMUM_WORD_LETTERS = 14;
 
 // A definition always prints on two lines, shrinking to fit. Past these limits even the smallest
 // readable type runs out of paper, so the person is warned while there is still time to edit.
@@ -10,7 +10,7 @@ export const MAXIMUM_DEFINITION_WORDS = 10;
 export const MAXIMUM_DEFINITION_LETTERS = 65;
 
 export type SpellingProblem =
-    // Not a word the sheet can print: spaces, digits, accents, apostrophes
+    // Not a word the sheet can print: spaces, digits, accents
     | { kind: 'unusable'; text: string }
     | { kind: 'long-word'; word: string }
     | { kind: 'repeated'; word: string }
@@ -24,9 +24,43 @@ export interface SpellingList {
     problems: SpellingProblem[];
 }
 
+// Words that are never without their capital
+const CAPITALIZED_WORDS = [
+    'I',
+    'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+    'January', 'February', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+// These lead double lives, as months and as ordinary words, so the typed capital decides
+const SOMETIMES_CAPITALIZED_WORDS = ['March', 'May'];
+
 /**
- * Reads the typed list: one word per line, with an optional definition after a colon (or a tab,
- * which is what a pasted table brings). A line that cannot be used is reported and passed over;
+ * One spelling for one word, however it was typed: lowercase, but for "I" and the calendar, and with the curly
+ * apostrophe, which phones type unasked and keyboards never do.
+ */
+export function normalizeSpellingWord(typedWord: string): string {
+    const trimmedWord = typedWord.trim();
+    if (SOMETIMES_CAPITALIZED_WORDS.includes(trimmedWord)) {
+        return trimmedWord;
+    }
+    const word = trimmedWord.toLowerCase().replace(/['\u2018\u2019]/g, '\u2019');
+    return CAPITALIZED_WORDS.find((capitalized) => capitalized.toLowerCase() === word) ?? word;
+}
+
+// A colon parts the word from its definition, or a tab, which is what a pasted table brings
+export function splitSpellingLine(line: string): { typedWord: string; definition: string } {
+    const separatorIndex = line.search(/[:\t]/);
+    if (separatorIndex === -1) {
+        return { typedWord: line.trim(), definition: '' };
+    }
+    return {
+        typedWord: line.slice(0, separatorIndex).trim(),
+        definition: line.slice(separatorIndex + 1).trim().replace(/\s+/g, ' ')
+    };
+}
+
+/**
+ * Reads the typed list: one word per line, with an optional definition. A line that cannot be used is reported and passed over;
  * the person's text is theirs, and is never edited behind their back.
  */
 export function parseSpellingList(text: string): SpellingList {
@@ -38,15 +72,12 @@ export function parseSpellingList(text: string): SpellingList {
         if (trimmedLine === '') {
             return;
         }
-        const separatorIndex = trimmedLine.search(/[:\t]/);
-        const typedWord = separatorIndex === -1 ? trimmedLine : trimmedLine.slice(0, separatorIndex);
-        const typedDefinition = separatorIndex === -1 ? '' : trimmedLine.slice(separatorIndex + 1);
-        const word = typedWord.trim().toLowerCase();
-        const definition = typedDefinition.trim().replace(/\s+/g, ' ');
+        const { typedWord, definition } = splitSpellingLine(trimmedLine);
+        const word = normalizeSpellingWord(typedWord);
 
-        if (!/^[a-z]+$/.test(word)) {
-            problems.push({ kind: 'unusable', text: typedWord.trim() || trimmedLine });
-        } else if (word.length > MAXIMUM_WORD_LETTERS) {
+        if (!/^(?:I|[A-Z]?[a-z]+(?:\u2019[a-z]+)*)$/.test(word)) {
+            problems.push({ kind: 'unusable', text: typedWord || trimmedLine });
+        } else if (word.replace(/\u2019/g, '').length > MAXIMUM_WORD_LETTERS) {
             problems.push({ kind: 'long-word', word });
         } else if (words.some((kept) => kept.word === word)) {
             problems.push({ kind: 'repeated', word });

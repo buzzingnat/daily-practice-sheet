@@ -4,6 +4,7 @@ import {
     HALF_PAGE_COUNT_KEY,
     panelSelectionKey,
     parseSavedSettings,
+    parseSpellingHistory,
     SavedSettings,
     SELECTED_TOPICS_KEY,
     VIEW_MODE_KEY
@@ -187,5 +188,14 @@ describe('parseSavedSettings round trip', () => {
             subtraction: original.subtraction,
             halfPageCount: original.halfPageCount
         });
+    });
+});
+
+describe('parseSpellingHistory', () => {
+    test('keeps the lists it can read and forgets the rest', () => {
+        const list = { grade: '2nd', pattern: 'Ends in le', newWords: ['apple'], reviewWords: [], startsOver: false };
+        const damaged = [null, 7, 'apple', {}, { ...list, grade: '9th' }, { ...list, newWords: 'apple' }, { ...list, reviewWords: [3] }];
+        expect(parseSpellingHistory(JSON.stringify([...damaged, list]))).toEqual([list]);
+        expect(['{not json', '"text"', null].map(parseSpellingHistory)).toEqual([[], [], []]);
     });
 });

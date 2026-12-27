@@ -1,4 +1,4 @@
-import { CHINESE_GROUPS, CHINESE_SCOPES, CURSIVE_LAYOUT_NAMES, KANA_ROWS, PANEL_IDS, POPULATED_REGIONS, TOPIC_KEYS } from '../../src/types';
+import { CHINESE_GROUPS, CHINESE_SCOPES, CURSIVE_LAYOUT_NAMES, KANA_ROWS, PANEL_IDS, POPULATED_REGIONS, SPELLING_GRADES, TOPIC_KEYS } from '../../src/types';
 import { MessageCatalog, OptionWords } from '../../src/text/message-catalog';
 import { english } from '../../src/text/english';
 
@@ -33,6 +33,7 @@ export function createMarkerCatalog(): MessageCatalog {
             nameLabel: 'worksheet:nameLabel',
             dateLabel: 'worksheet:dateLabel',
             answerKey: 'worksheet:answerKey',
+            soundAlikeAnswer: (word, soundAlikes) => `worksheet:${word}:not:${soundAlikes.join()}`,
             cheers: ['worksheet:cheer'],
             answerKeyCheer: 'worksheet:answerKeyCheer',
             continentAnswerLabel: 'worksheet:continentAnswerLabel',
@@ -53,7 +54,10 @@ export function createMarkerCatalog(): MessageCatalog {
                 hiraganaCreditLicense: 'ui:hiraganaCreditLicense',
                 katakanaCreditImage: 'ui:katakanaCreditImage',
                 katakanaCreditAuthor: 'ui:katakanaCreditAuthor',
-                katakanaCreditLicense: 'ui:katakanaCreditLicense'
+                katakanaCreditLicense: 'ui:katakanaCreditLicense',
+                spellingCreditList: 'ui:spellingCreditList',
+                spellingCreditAuthors: 'ui:spellingCreditAuthors',
+                spellingCreditLicense: 'ui:spellingCreditLicense'
             },
             summary: {
                 nothingChosen: 'summary:nothingChosen',
@@ -111,7 +115,15 @@ export function createMarkerCatalog(): MessageCatalog {
                 },
                 chineseGroups: markOptions('chineseCharacters', CHINESE_GROUPS),
                 chineseScopes: markOptions('chineseScope', CHINESE_SCOPES),
+                spellingGrades: markOptions('spellingGrade', SPELLING_GRADES),
                 spelling: {
+                    suggest: (count) => `ui:spelling:suggest:${count}`,
+                    samePattern: 'ui:spelling:samePattern',
+                    suggestionNote: (newPatterns, ruleBreaker, reviewWords) => `ui:spelling:note:${[...newPatterns, ruleBreaker, ...reviewWords].join()}`,
+                    replaceQuestion: 'ui:spelling:replaceQuestion',
+                    replace: 'ui:spelling:replace',
+                    keep: 'ui:spelling:keep',
+                    missingDefinitions: (words) => `ui:spelling:missing:${words.join()}`,
                     hint: 'ui:spelling:hint',
                     wordCount: (count, maximum) => `ui:spelling:count:${count}:${maximum}`,
                     sampleList: 'marker: spelling:definition',

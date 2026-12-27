@@ -105,9 +105,9 @@ function drawDefinitionRows(context: CanvasRenderingContext2D, words: readonly S
 function drawNumberedLines(
     context: CanvasRenderingContext2D,
     words: readonly SpellingWord[],
-    fillLine: (word: string, left: number, right: number, baselineY: number) => void
+    fillLine: (entry: SpellingWord, left: number, right: number, baselineY: number) => void
 ): void {
-    words.forEach(({ word }, wordIndex) => {
+    words.forEach((entry, wordIndex) => {
         const columnLeft = LEFT_EDGE + Math.floor(wordIndex / LIST.rowsPerColumn) * LIST.columnSpacing;
         const baselineY = LIST.firstBaseline + (wordIndex % LIST.rowsPerColumn) * LIST.rowSpacing;
         context.font = LIST_NUMBER_FONT;
@@ -116,17 +116,25 @@ function drawNumberedLines(
         context.textBaseline = 'alphabetic';
         context.fillText(`${wordIndex + 1}.`, columnLeft, baselineY);
         drawLine(context, columnLeft + LIST.lineLeft, columnLeft + LIST.lineRight, baselineY);
-        fillLine(word, columnLeft + LIST.lineLeft, columnLeft + LIST.lineRight, baselineY);
+        fillLine(entry, columnLeft + LIST.lineLeft, columnLeft + LIST.lineRight, baselineY);
     });
 }
 
-// An answer in plain type, shrunk like the tracing words when its line is too short for it
-function drawCheckAnswer(context: CanvasRenderingContext2D, word: string, left: number, right: number, baselineY: number): void {
+// An answer in plain type, shrunk like the tracing words when its line is too short for it. A word the
+// ear could mistake says which one it is, so whoever reads it aloud can put it in a sentence.
+function drawCheckAnswer(
+    context: CanvasRenderingContext2D,
+    { word, soundAlikes }: SpellingWord,
+    left: number,
+    right: number,
+    baselineY: number
+): void {
+    const answer = soundAlikes ? getMessages().worksheet.soundAlikeAnswer(word, soundAlikes) : word;
     context.font = `normal ${CHECK_ANSWER_FONT_SIZE}px ${SANS_SERIF_FONT}`;
     const room = right - left - WORD_INSET;
-    const fittedSize = CHECK_ANSWER_FONT_SIZE * Math.min(1, room / context.measureText(word).width);
+    const fittedSize = CHECK_ANSWER_FONT_SIZE * Math.min(1, room / context.measureText(answer).width);
     context.font = `normal ${fittedSize}px ${SANS_SERIF_FONT}`;
-    context.fillText(word, left + WORD_INSET, baselineY - 3);
+    context.fillText(answer, left + WORD_INSET, baselineY - 3);
 }
 
 function drawTitle(context: CanvasRenderingContext2D, title: string): void {
@@ -150,9 +158,9 @@ export function createSpellingExercise(section: SpellingSection): QuadrantExerci
     if (section.kind === 'check') {
         const drawCheck = ({ context }: QuadrantContext, showAnswers: boolean): void => {
             drawTitle(context, getMessages().exerciseTitles.spellingCheck);
-            drawNumberedLines(context, section.words, (word, left, right, baselineY) => {
+            drawNumberedLines(context, section.words, (entry, left, right, baselineY) => {
                 if (showAnswers) {
-                    drawCheckAnswer(context, word, left, right, baselineY);
+                    drawCheckAnswer(context, entry, left, right, baselineY);
                 }
             });
         };
@@ -170,7 +178,7 @@ export function createSpellingExercise(section: SpellingSection): QuadrantExerci
             const metrics = measureFontMetrics(context);
             if (section.kind === 'list') {
                 drawTitle(context, titles.spellingList);
-                drawNumberedLines(context, section.words, (word, left, right, baselineY) => {
+                drawNumberedLines(context, section.words, ({ word }, left, right, baselineY) => {
                     drawTracingWord(context, word, left, right, baselineY, LIST.fontSize);
                 });
             } else if (section.kind === 'definitions') {

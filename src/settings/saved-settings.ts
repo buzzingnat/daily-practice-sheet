@@ -1,6 +1,7 @@
+import { SuggestedList } from './spelling-suggestions';
 import { createDefaultSelections, findPanelSpecification, listChoices, PanelSelections } from './topic-settings';
 import { clampHalfPageCount, DEFAULT_HALF_PAGES } from './print-size';
-import { ANSWER_PLACEMENTS, AnswerPlacement, PANEL_IDS, PanelId, TOPIC_KEYS, TopicKey, VIEW_MODES, ViewMode } from '../types';
+import { ANSWER_PLACEMENTS, AnswerPlacement, PANEL_IDS, PanelId, SPELLING_GRADES, TOPIC_KEYS, TopicKey, VIEW_MODES, ViewMode } from '../types';
 
 // One key per setting. The version sits in the key, so a change of shape can move to
 // v2 and leave the old values to gather dust rather than be misread.
@@ -9,6 +10,8 @@ export const SELECTED_TOPICS_KEY = `${KEY_PREFIX}.selected-topics`;
 export const HALF_PAGE_COUNT_KEY = `${KEY_PREFIX}.half-page-count`;
 export const VIEW_MODE_KEY = `${KEY_PREFIX}.view-mode`;
 export const ANSWER_PLACEMENT_KEY = `${KEY_PREFIX}.answer-placement`;
+
+export const SPELLING_HISTORY_KEY = `${KEY_PREFIX}.spelling-history`;
 
 export function panelSelectionKey(panel: PanelId): string {
     return `${KEY_PREFIX}.panel.${panel}`;
@@ -87,6 +90,29 @@ export function parseAnswerPlacement(storedText: string | null): AnswerPlacement
     return ANSWER_PLACEMENTS.find((placement) => placement === parsed) ?? 'at-the-end';
 }
 
+function isStringList(value: unknown): value is string[] {
+    return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+// A list that will not read is forgotten; the rest of the history stands
+export function parseSpellingHistory(storedText: string | null): SuggestedList[] {
+    const parsed = parseJson(storedText);
+    if (!Array.isArray(parsed)) {
+        return [];
+    }
+    return parsed.flatMap((entry: unknown): SuggestedList[] => {
+        if (typeof entry !== 'object' || entry === null) {
+            return [];
+        }
+        const { grade: storedGrade, pattern, newWords, reviewWords, startsOver }: Partial<Record<keyof SuggestedList, unknown>> = entry;
+        const grade = SPELLING_GRADES.find((candidate) => candidate === storedGrade);
+        if (!grade || typeof pattern !== 'string' || !isStringList(newWords) || !isStringList(reviewWords)) {
+            return [];
+        }
+        return [{ grade, pattern, newWords, reviewWords, startsOver: startsOver === true }];
+    });
+}
+
 /**
  * Pure apart from the reader it is given, so the check script can run it under Node
  * with a Map standing in for the browser.
@@ -125,6 +151,15 @@ function writeToLocalStorage(key: string, value: unknown): void {
 
 export function loadSavedSettings(maximumTopicCount: number): SavedSettings {
     return parseSavedSettings(readFromLocalStorage, maximumTopicCount);
+}
+
+// Read when a suggestion is asked for rather than at startup, since nothing else needs it
+export function loadSpellingHistory(): SuggestedList[] {
+    return parseSpellingHistory(readFromLocalStorage(SPELLING_HISTORY_KEY));
+}
+
+export function saveSpellingHistory(history: readonly SuggestedList[]): void {
+    writeToLocalStorage(SPELLING_HISTORY_KEY, history);
 }
 
 export function saveSelectedTopics(selectedTopics: readonly TopicKey[]): void {

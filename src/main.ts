@@ -394,6 +394,9 @@ function applyPageWords(): void {
     setText('katakana-credit-image', words.katakanaCreditImage);
     setText('katakana-credit-author', words.katakanaCreditAuthor);
     setText('katakana-credit-license', words.katakanaCreditLicense);
+    setText('spelling-credit-list', words.spellingCreditList);
+    setText('spelling-credit-authors', words.spellingCreditAuthors);
+    setText('spelling-credit-license', words.spellingCreditLicense);
     document.getElementById('logo')?.setAttribute('alt', words.logoAlt);
 }
 

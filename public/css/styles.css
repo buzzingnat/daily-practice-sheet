@@ -335,6 +335,20 @@ button:disabled {
     margin: 0 0 6px;
 }
 
+/* The hidden attribute loses to display: flex unless told otherwise */
+.settings-suggestion [hidden] {
+    display: none;
+}
+
+.settings-suggestion .choice-row {
+    align-items: center;
+    margin-top: 6px;
+}
+
+.settings-suggestion .settings-hint {
+    margin: 6px 0;
+}
+
 /* Sixteen pixels or more, or an iPhone zooms the page to meet the text */
 .settings-text {
     display: block;

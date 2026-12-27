@@ -15,7 +15,9 @@ import {
     parseSpellingList,
     SpellingProblem
 } from '../settings/spelling-list';
+import { completeSpellingWord } from '../settings/spelling-word-lookup';
 import { TopicKey } from '../types';
+import { buildSuggestionControls } from './spelling-suggestion-controls';
 import { getMessages } from '../text/messages';
 
 /**
@@ -212,7 +214,9 @@ function buildTextEntry(
     let shownProblems = '';
     const showReading = (): void => {
         const { words: keptWords, problems } = parseSpellingList(textBox.value);
-        wordCount.textContent = words.wordCount(keptWords.length, MAXIMUM_SPELLING_WORDS);
+        const undefinedWords = keptWords.map(completeSpellingWord).filter(({ definition }) => definition === '').map(({ word }) => word);
+        const countText = words.wordCount(keptWords.length, MAXIMUM_SPELLING_WORDS);
+        wordCount.textContent = undefinedWords.length > 0 ? `${countText}. ${words.missingDefinitions(undefinedWords)}` : countText;
         const notes = problems.map(describeSpellingProblem);
         // Rewriting an unchanged list would have it read aloud at every keystroke
         if (notes.join('\n') !== shownProblems) {
@@ -226,14 +230,15 @@ function buildTextEntry(
         problemList.hidden = notes.length === 0;
     };
 
-    textBox.addEventListener('input', () => {
+    const takeText = (): void => {
         selections[specification.id] = [textBox.value];
         showReading();
         onChange();
-    });
+    };
+    textBox.addEventListener('input', takeText);
 
     showReading();
-    container.append(hint, textBox, wordCount, problemList);
+    container.append(hint, buildSuggestionControls(textBox, selections, takeText), textBox, wordCount, problemList);
     return container;
 }
 

@@ -5,6 +5,15 @@ import { MAXIMUM_SPELLING_WORDS } from '../../../../src/settings/spelling-list';
 import { GRADE_LEVELS, LEVEL_TOPICS, LevelTopics, selectionsWith } from '../../../support/panel-selections';
 
 describe('resolveTopicSettings', () => {
+    test('defines a typed word from the dictionary only when the person did not', () => {
+        const { words } = resolveTopicSettings(selectionsWith({ spelling: ["it's\ncat: my own words\nzyzzyva"] })).spelling;
+        expect(words).toEqual([
+            { word: 'it\u2019s', definition: expect.stringMatching(/./), soundAlikes: ['its'] },
+            { word: 'cat', definition: 'my own words' },
+            { word: 'zyzzyva', definition: '' }
+        ]);
+    });
+
     test('turns the defaults into typed settings', () => {
         expect(resolveTopicSettings(createDefaultSelections())).toEqual({
             fractions: { level: '1st' },

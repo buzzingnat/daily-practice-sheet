@@ -76,10 +76,18 @@ export const CHINESE_SCOPES = ['up-to', 'only'] as const;
 
 export type ChineseScope = typeof CHINESE_SCOPES[number];
 
+// How hard the suggested spelling words are, roughly. Preschool words can be sounded out and
+// kindergarten words are known at a glance; from first grade on, the spelling has to be learned.
+export const SPELLING_GRADES = ['preschool', 'kindergarten', '1st', '2nd', '3rd', '4th', '5th'] as const;
+
+export type SpellingGrade = typeof SPELLING_GRADES[number];
+
 // A word to spell, and what it means; the definition is empty when nobody supplied one
 export interface SpellingWord {
     word: string;
     definition: string;
+    // Words the ear could take it for, so whoever reads the answer key aloud can say which is meant
+    soundAlikes?: readonly string[];
 }
 
 // The four things a spelling quadrant can be: the whole list to trace, a few words to trace beside their
@@ -100,7 +108,7 @@ export type ConfigurableTopic = typeof CONFIGURABLE_TOPICS[number];
 // Settings panels. A topic usually has one, named for the topic, but may have several.
 export const PANEL_IDS = [
     'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'katakana', 'chineseCharacters',
-    'chineseScope', 'cursiveLetters', 'cursiveLayout', 'spelling', 'countries'
+    'chineseScope', 'cursiveLetters', 'cursiveLayout', 'spellingGrade', 'spelling', 'countries'
 ] as const;
 
 export type PanelId = typeof PANEL_IDS[number];

@@ -572,3 +572,17 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
 * **Open Issues:**
     * Unchecked on paper, above all whether the small cursive in the full list is big enough to trace.
     * No capitals, apostrophes or accents, and only one list is kept.
+
+### 2026-12-27 - Suggested spelling words (Claude, with the human)
+* **Status:** Done on branch `spelling-dictionary`, committed, not merged. The quick suite (288), the full suite (323), both type checks and the build pass.
+* **Accomplished:**
+    * A dictionary of 1,086 words, preschool to fifth grade, grouped by spelling pattern, each with a definition of ten words or fewer.
+    * **Suggest 10 words** and **Same pattern again** on the Spelling card. A list mixes new words, a rule breaker and review, and a sound-alike always brings its partner. The page says which words are which, and asks before replacing typed ones.
+    * Apostrophes, capitals for days and months, and words of up to 14 letters. A typed word without a definition takes the dictionary's.
+    * The key of the spelling check names the word that is not meant: "write (not right)".
+    * Both buttons, the question, a reload and phone width were checked on the page, and printed sets were viewed with long words, apostrophes, capitals and sound-alikes.
+* **Decisions:** the human shaped the lists over many rounds: preschool is words to sound out, kindergarten is sight words, and every grade but preschool stays below 160 words. Lists with restrictive terms (Reading Rockets, Vocabulary.com) were not used. Of a Montgomery County school list, only words also on a second list of common misspellings were kept, apart from those the human later asked for separately. Words the human asked for are never cut without asking.
+* **Open Issues:**
+    * Unchecked on paper, and the definitions have not had a full read-through by the human.
+    * The app cannot bring back missed words, since it never sees the check.
+    * The teaching order and grades are judgment, not research.

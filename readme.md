@@ -70,9 +70,17 @@ Type up to ten words in the box on the Spelling card, one per line, each with an
 
 `friend: a person you like and enjoy spending time with`
 
-Words use the letters a to z and can have up to 12 letters. Definitions print on two lines, so ten words or fewer is best; the box says which ones may be cut off. A word without a definition gets a line to write one on. The list is saved in the browser until it is changed.
+Words can have letters and apostrophes, up to 14 letters. Days and months get their capital. Definitions print on two lines, so ten words or fewer is best; the box says which ones may be cut off. A word typed without a definition gets one from the built-in dictionary, or a line to write one on if the dictionary does not know it. The list is saved in the browser until it is changed.
 
-Spelling takes one space on every half-page. Print a set at once and use it in order, at any pace: the whole list to trace comes first, then a few words at a time, and in sets of five or more half-pages a blank spelling check comes last. An adult reads the words aloud from the answer key.
+Spelling takes one space on every half-page. Print a set at once and use it in order, at any pace: the whole list to trace comes first, then a few words at a time, and in sets of five or more half-pages a blank spelling check comes last. An adult reads the words aloud from the answer key, which says which word is meant when two sound alike: "write (not right)".
+
+### Suggested words
+**Suggest 10 words** fills the box from a list of 1,086 words, preschool to fifth grade. Pick a level first. Each press teaches the next spelling pattern: about five new words, one that breaks the rule when there is a good one, and four from earlier lists to review. **Same pattern again** gives more practice on the last one. The browser remembers which words it has suggested.
+
+Preschool words can be sounded out, and kindergarten words are short ones worth knowing at a glance. The grades and the teaching order are a rough measure and our own judgment, not research. `agents/spelling-guide.md` explains the choices and `agents/spelling-words.md` lists every word.
+
+### Spelling word credits
+Most of the words come from the [Basic English ordered wordlist](https://simple.wikipedia.org/wiki/Wikipedia:Basic_English_ordered_wordlist) on Simple English Wikipedia, after C. K. Ogden, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes made: the words are sorted into grades and patterns, some are left out, others are added, and the definitions were written for this project. `src/settings/spelling-dictionary.ts` and `agents/spelling-words.md` are shared under the same license, unlike the rest of the code. The sight words follow Edward William Dolch's "A Basic Sight Vocabulary" (*The Elementary School Journal*, 1936).
 
 ## Kana stroke-order images and credits
 The guide characters are cropped from two tables on Wikimedia Commons, both used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/):
