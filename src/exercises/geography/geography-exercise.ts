@@ -20,9 +20,9 @@ export const CONTINENTS = [
     'Africa',
     'Antarctica',
     'Asia',
+    'Australia',
     'Europe',
     'North America',
-    'Oceania',
     'South America'
 ] as const;
 
@@ -81,7 +81,8 @@ const CONTINENT_BY_UNNUMBERED_NAME = new Map<string, Continent>([
 let cachedGeographyData: GeographyData | null = null;
 
 /**
- * Maps one ISO row to one of the seven continents. The UN file lumps the
+ * Maps one ISO row to one of the seven continents, by the names children learn: the UN's
+ * Oceania is Australia here. The UN file lumps the
  * Americas together, but its sub-region column already singles out South
  * America, so that column does the splitting. Rows with no region at all
  * (Antarctica and assorted remote islands) return null, except Antarctica,
@@ -98,7 +99,7 @@ export function assignContinent(row: IsoCountryRow): Continent | null {
     } else if (region === 'Europe') {
         return 'Europe';
     } else if (region === 'Oceania') {
-        return 'Oceania';
+        return 'Australia';
     } else if (region === 'Americas') {
         return subRegion === 'South America' ? 'South America' : 'North America';
     } else if (row.name === 'Antarctica') {
