@@ -103,7 +103,8 @@ function buildTopicExamples(topic: TopicKey, settings: TopicSettings): ExampleSp
         return card ? [{ type: 'cursive', letter: card.letter, layout: settings.cursiveLetters.layout }] : [];
     } else if (topic === 'spelling') {
         // The section with definitions, since it shows the most of what was typed
-        return [{ type: 'spelling', section: { kind: 'definitions', words: settings.spelling.words.slice(0, 4) } }];
+        const { words } = settings.spelling;
+        return [{ type: 'spelling', section: { kind: 'definitions', words: words.slice(0, 4), allWords: words } }];
     } else if (topic === 'continents') {
         return [{ type: 'geography', continent: EXAMPLE_CONTINENT }];
     } else if (topic === 'countries') {

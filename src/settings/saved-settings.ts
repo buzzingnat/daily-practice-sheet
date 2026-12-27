@@ -1,7 +1,6 @@
-import { SuggestedList } from './spelling-suggestions';
 import { createDefaultSelections, findPanelSpecification, listChoices, PanelSelections } from './topic-settings';
 import { clampHalfPageCount, DEFAULT_HALF_PAGES } from './print-size';
-import { ANSWER_PLACEMENTS, AnswerPlacement, PANEL_IDS, PanelId, SPELLING_GRADES, TOPIC_KEYS, TopicKey, VIEW_MODES, ViewMode } from '../types';
+import { ANSWER_PLACEMENTS, AnswerPlacement, PANEL_IDS, PanelId, SPELLING_GRADES, SPELLING_MODES, SpellingGrade, SpellingMode, TOPIC_KEYS, TopicKey, VIEW_MODES, ViewMode } from '../types';
 
 // One key per setting. The version sits in the key, so a change of shape can move to
 // v2 and leave the old values to gather dust rather than be misread.
@@ -10,8 +9,7 @@ export const SELECTED_TOPICS_KEY = `${KEY_PREFIX}.selected-topics`;
 export const HALF_PAGE_COUNT_KEY = `${KEY_PREFIX}.half-page-count`;
 export const VIEW_MODE_KEY = `${KEY_PREFIX}.view-mode`;
 export const ANSWER_PLACEMENT_KEY = `${KEY_PREFIX}.answer-placement`;
-
-export const SPELLING_HISTORY_KEY = `${KEY_PREFIX}.spelling-history`;
+export const SPELLING_CHOICE_KEY = `${KEY_PREFIX}.spelling-choice`;
 
 export function panelSelectionKey(panel: PanelId): string {
     return `${KEY_PREFIX}.panel.${panel}`;
@@ -23,6 +21,15 @@ export interface SavedSettings {
     halfPageCount: number;
     viewMode: ViewMode;
     answerPlacement: AnswerPlacement;
+}
+
+export interface SpellingChoice {
+    mode: SpellingMode;
+    grade: SpellingGrade;
+    // The week each grade was left at, counted from 1
+    weeks: Partial<Record<SpellingGrade, number>>;
+    // By name
+    theme: string;
 }
 
 // Hands back the stored text for a key, or null when there is none to be had
@@ -90,27 +97,27 @@ export function parseAnswerPlacement(storedText: string | null): AnswerPlacement
     return ANSWER_PLACEMENTS.find((placement) => placement === parsed) ?? 'at-the-end';
 }
 
-function isStringList(value: unknown): value is string[] {
-    return Array.isArray(value) && value.every((item) => typeof item === 'string');
-}
-
-// A list that will not read is forgotten; the rest of the history stands
-export function parseSpellingHistory(storedText: string | null): SuggestedList[] {
+/**
+ * Where the spelling words were last chosen. Anything unreadable falls back by itself, so one bad week
+ * does not cost the grade. Week and theme may name what no longer exists; whoever lists them decides.
+ */
+export function parseSpellingChoice(storedText: string | null): SpellingChoice {
     const parsed = parseJson(storedText);
-    if (!Array.isArray(parsed)) {
-        return [];
-    }
-    return parsed.flatMap((entry: unknown): SuggestedList[] => {
-        if (typeof entry !== 'object' || entry === null) {
-            return [];
+    const stored: Partial<Record<keyof SpellingChoice, unknown>> = typeof parsed === 'object' && parsed !== null ? parsed : {};
+    const storedWeeks = new Map(typeof stored.weeks === 'object' && stored.weeks !== null ? Object.entries(stored.weeks) : []);
+    const weeks: SpellingChoice['weeks'] = {};
+    SPELLING_GRADES.forEach((grade) => {
+        const week: unknown = storedWeeks.get(grade);
+        if (typeof week === 'number' && Number.isInteger(week) && week >= 1) {
+            weeks[grade] = week;
         }
-        const { grade: storedGrade, pattern, newWords, reviewWords, startsOver }: Partial<Record<keyof SuggestedList, unknown>> = entry;
-        const grade = SPELLING_GRADES.find((candidate) => candidate === storedGrade);
-        if (!grade || typeof pattern !== 'string' || !isStringList(newWords) || !isStringList(reviewWords)) {
-            return [];
-        }
-        return [{ grade, pattern, newWords, reviewWords, startsOver: startsOver === true }];
     });
+    return {
+        mode: SPELLING_MODES.find((mode) => mode === stored.mode) ?? 'grade',
+        grade: SPELLING_GRADES.find((grade) => grade === stored.grade) ?? '1st',
+        weeks,
+        theme: typeof stored.theme === 'string' ? stored.theme : ''
+    };
 }
 
 /**
@@ -153,13 +160,13 @@ export function loadSavedSettings(maximumTopicCount: number): SavedSettings {
     return parseSavedSettings(readFromLocalStorage, maximumTopicCount);
 }
 
-// Read when a suggestion is asked for rather than at startup, since nothing else needs it
-export function loadSpellingHistory(): SuggestedList[] {
-    return parseSpellingHistory(readFromLocalStorage(SPELLING_HISTORY_KEY));
+// Read when the spelling card opens rather than at startup, since nothing else needs it
+export function loadSpellingChoice(): SpellingChoice {
+    return parseSpellingChoice(readFromLocalStorage(SPELLING_CHOICE_KEY));
 }
 
-export function saveSpellingHistory(history: readonly SuggestedList[]): void {
-    writeToLocalStorage(SPELLING_HISTORY_KEY, history);
+export function saveSpellingChoice(choice: SpellingChoice): void {
+    writeToLocalStorage(SPELLING_CHOICE_KEY, choice);
 }
 
 export function saveSelectedTopics(selectedTopics: readonly TopicKey[]): void {

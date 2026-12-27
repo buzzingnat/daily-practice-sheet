@@ -73,7 +73,9 @@ Iowa suggests a check every week to ten days in class. These sheets are used une
 
 ## What the app does
 
-**Suggest 10 words** follows this guide: patterns in teaching order, about five new words, a rule breaker where the pattern has one, and four review words, two from the last list and two from about three lists back. A base word (run) comes back beside its longer form (running). **Same pattern again** gives another list on the same rule.
+The weeks of each grade follow this guide: patterns in teaching order, about five new words, a rule breaker where the pattern has one, and four review words, two from the week before and two from three weeks back. A base word (run) comes back beside its longer form (running). A large pattern comes around again, with another rule breaker. The last weeks use up what is left, so they mix patterns.
+
+Themes stand apart: ten words about one thing, by their proper names, whatever the grade.
 
 What it does not do:
 

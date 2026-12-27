@@ -16,7 +16,6 @@ import {
     PanelId,
     POPULATED_REGIONS,
     PopulatedRegion,
-    SPELLING_GRADES,
     SpellingWord,
     TopicKey,
     TopicSettings
@@ -55,8 +54,6 @@ export interface PanelSpecification {
     exclusiveOption?: ChoiceOption;
     // Multiple choice only: a value that may not be the only one chosen
     needsCompanion?: CompanionRule;
-    // A panel that helps fill in another says nothing about what will print, so summaries pass it over
-    isLeftOutOfSummaries?: boolean;
 }
 
 // A chip that is only allowed beside at least one other chip, and what to tell the user when it is not
@@ -149,10 +146,6 @@ const CURSIVE_LAYOUT_OPTIONS: readonly ChoiceOption[] = CURSIVE_LAYOUT_NAMES.map
     return wordedOption(layout, () => getMessages().ui.settings.cursiveLayouts[layout]);
 });
 
-const SPELLING_GRADE_OPTIONS: readonly ChoiceOption[] = SPELLING_GRADES.map((grade) => {
-    return wordedOption(grade, () => getMessages().ui.settings.spellingGrades[grade]);
-});
-
 const REGION_OPTIONS: readonly ChoiceOption[] = POPULATED_REGIONS.map((region) => {
     return wordedOption(region, () => getMessages().ui.settings.regions[region]);
 });
@@ -230,10 +223,6 @@ export const PANEL_SPECIFICATIONS: readonly PanelSpecification[] = [
         options: CURSIVE_LAYOUT_OPTIONS, defaultValues: [DEFAULT_CURSIVE_LAYOUT], offersAll: false
     }),
     withPanelWords({
-        id: 'spellingGrade', topic: 'spelling', kind: 'single',
-        options: SPELLING_GRADE_OPTIONS, defaultValues: ['1st'], offersAll: false, isLeftOutOfSummaries: true
-    }),
-    withPanelWords({
         id: 'spelling', topic: 'spelling', kind: 'text',
         options: [], defaultValues: [''], offersAll: false
     }),
@@ -267,11 +256,6 @@ export function findPanelSpecifications(topic: ConfigurableTopic): PanelSpecific
     return PANEL_SPECIFICATIONS.filter((candidate) => candidate.topic === topic);
 }
 
-// The panels that say something about what will print
-export function findSummarizedPanels(topic: ConfigurableTopic): PanelSpecification[] {
-    return findPanelSpecifications(topic).filter((specification) => !specification.isLeftOutOfSummaries);
-}
-
 export function createDefaultSelections(): PanelSelections {
     return {
         fractions: [...findPanelSpecification('fractions').defaultValues],
@@ -286,7 +270,6 @@ export function createDefaultSelections(): PanelSelections {
         chineseScope: [...findPanelSpecification('chineseScope').defaultValues],
         cursiveLetters: [...findPanelSpecification('cursiveLetters').defaultValues],
         cursiveLayout: [...findPanelSpecification('cursiveLayout').defaultValues],
-        spellingGrade: [...findPanelSpecification('spellingGrade').defaultValues],
         spelling: [...findPanelSpecification('spelling').defaultValues],
         countries: [...findPanelSpecification('countries').defaultValues]
     };
@@ -469,7 +452,7 @@ function summarizePanel(specification: PanelSpecification, selections: PanelSele
  * A few words for the topic button: each of the topic's panels summarized, joined by commas.
  */
 export function summarizeSelection(topic: ConfigurableTopic, selections: PanelSelections): string {
-    const summaries = findSummarizedPanels(topic)
+    const summaries = findPanelSpecifications(topic)
         .map((specification) => summarizePanel(specification, selections))
         .filter((summary) => summary !== '');
     return getMessages().ui.summary.joinButtonPanels(summaries);

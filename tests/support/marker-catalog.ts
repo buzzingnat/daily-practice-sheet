@@ -1,4 +1,4 @@
-import { CHINESE_GROUPS, CHINESE_SCOPES, CURSIVE_LAYOUT_NAMES, KANA_ROWS, PANEL_IDS, POPULATED_REGIONS, SPELLING_GRADES, TOPIC_KEYS } from '../../src/types';
+import { CHINESE_GROUPS, CHINESE_SCOPES, CURSIVE_LAYOUT_NAMES, KANA_ROWS, PANEL_IDS, POPULATED_REGIONS, TOPIC_KEYS } from '../../src/types';
 import { MessageCatalog, OptionWords } from '../../src/text/message-catalog';
 import { english } from '../../src/text/english';
 
@@ -33,6 +33,7 @@ export function createMarkerCatalog(): MessageCatalog {
             nameLabel: 'worksheet:nameLabel',
             dateLabel: 'worksheet:dateLabel',
             answerKey: 'worksheet:answerKey',
+            allSpellingWords: 'worksheet:allSpellingWords',
             soundAlikeAnswer: (word, soundAlikes) => `worksheet:${word}:not:${soundAlikes.join()}`,
             cheers: ['worksheet:cheer'],
             answerKeyCheer: 'worksheet:answerKeyCheer',
@@ -115,11 +116,26 @@ export function createMarkerCatalog(): MessageCatalog {
                 },
                 chineseGroups: markOptions('chineseCharacters', CHINESE_GROUPS),
                 chineseScopes: markOptions('chineseScope', CHINESE_SCOPES),
-                spellingGrades: markOptions('spellingGrade', SPELLING_GRADES),
+                spellingGrades: {
+                    'preschool': 'option:spellingGrade:preschool',
+                    'kindergarten': 'option:spellingGrade:kindergarten',
+                    '1st': 'option:spellingGrade:1st',
+                    '2nd': 'option:spellingGrade:2nd',
+                    '3rd': 'option:spellingGrade:3rd',
+                    '4th': 'option:spellingGrade:4th',
+                    '5th': 'option:spellingGrade:5th'
+                },
                 spelling: {
-                    suggest: (count) => `ui:spelling:suggest:${count}`,
-                    samePattern: 'ui:spelling:samePattern',
-                    suggestionNote: (newPatterns, ruleBreaker, reviewWords) => `ui:spelling:note:${[...newPatterns, ruleBreaker, ...reviewWords].join()}`,
+                    modeQuestion: 'ui:spelling:modeQuestion',
+                    modes: { grade: 'ui:spelling:mode:grade', theme: 'ui:spelling:mode:theme' },
+                    grade: 'ui:spelling:grade',
+                    week: 'ui:spelling:week',
+                    weekOption: (weekNumber, patternName, isMixed) => `ui:spelling:weekOption:${weekNumber}:${patternName}:${isMixed}`,
+                    theme: 'ui:spelling:theme',
+                    themeOption: (name) => `ui:spelling:themeOption:${name}`,
+                    themeNote: (name) => `ui:spelling:themeNote:${name}`,
+                    useWords: 'ui:spelling:useWords',
+                    weekNote: (newPatterns, ruleBreaker, reviewWords) => `ui:spelling:note:${[...newPatterns, ruleBreaker, ...reviewWords].join()}`,
                     replaceQuestion: 'ui:spelling:replaceQuestion',
                     replace: 'ui:spelling:replace',
                     keep: 'ui:spelling:keep',

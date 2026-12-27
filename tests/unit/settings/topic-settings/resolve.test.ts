@@ -14,6 +14,15 @@ describe('resolveTopicSettings', () => {
         ]);
     });
 
+    test('takes a capital for a name, unless the dictionary has it too', () => {
+        const { words } = resolveTopicSettings(selectionsWith({ spelling: ['Rice\nrice\nMonday\nmonday'] })).spelling;
+        expect(words.map(({ word, definition }) => [word, definition !== ''])).toEqual([
+            ['Rice', false], ['rice', true], ['Monday', true], ['monday', true]
+        ]);
+        const [typedSmall] = resolveTopicSettings(selectionsWith({ spelling: ['i'] })).spelling.words;
+        expect(typedSmall?.soundAlikes).toContain('eye');
+    });
+
     test('turns the defaults into typed settings', () => {
         expect(resolveTopicSettings(createDefaultSelections())).toEqual({
             fractions: { level: '1st' },

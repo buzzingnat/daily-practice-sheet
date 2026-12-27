@@ -10,7 +10,7 @@ import {
 import { SpellingSection, SpellingWord } from '../../types';
 import { areCursiveFontsLoaded, measureFontMetrics, measureLetterInk } from './cursive-fonts';
 import { FontMetrics } from './cursive-layout';
-import { fitDefinition } from './definition-fit';
+import { fitDefinition, wrapWords } from './definition-fit';
 
 const LEFT_EDGE = 15;
 const RIGHT_EDGE = 251;
@@ -22,6 +22,10 @@ const WORD_INSET = 3;
 // Every last baseline leaves room for a descender above the 149pt the mascot is promised
 const COPY = { firstBaseline: 62, rowSpacing: 37, fontSize: 30, traceRight: 129, copyLeft: 137 };
 const DEFINITIONS = { firstBaseline: 53, rowSpacing: 28, fontSize: 26, traceRight: 121, textLeft: 129 };
+// The key's rows huddle together, to leave two lines at the bottom for the whole list
+const COPY_KEY = { ...COPY, firstBaseline: 58, rowSpacing: 32, fontSize: 26 };
+const DEFINITIONS_KEY = { ...DEFINITIONS, firstBaseline: 51, rowSpacing: 23.5, fontSize: 22 };
+const ALL_WORDS = { firstBaseline: 137.5, lineSpacing: 9.5, lineCount: 2, largestFontSize: 8, smallestFontSize: 4 };
 const LIST = { firstBaseline: 51, rowSpacing: 22, fontSize: 21, rowsPerColumn: 5, columnSpacing: 122, lineLeft: 16, lineRight: 113 };
 const LIST_NUMBER_FONT = `normal 9px ${SANS_SERIF_FONT}`;
 const CHECK_ANSWER_FONT_SIZE = 12;
@@ -56,15 +60,15 @@ function drawTracingWord(
     context.fillText(word, left + WORD_INSET + ink.left * fittedSize, baselineY);
 }
 
-function drawCopyRows(context: CanvasRenderingContext2D, words: readonly SpellingWord[], metrics: FontMetrics): void {
+function drawCopyRows(context: CanvasRenderingContext2D, words: readonly SpellingWord[], metrics: FontMetrics, layout: typeof COPY): void {
     words.forEach(({ word }, rowIndex) => {
-        const baselineY = COPY.firstBaseline + rowIndex * COPY.rowSpacing;
-        [[LEFT_EDGE, COPY.traceRight] as const, [COPY.copyLeft, RIGHT_EDGE] as const].forEach(([left, right]) => {
-            drawLine(context, left, right, baselineY - metrics.ascender * COPY.fontSize);
-            drawLine(context, left, right, baselineY - metrics.xHeight * COPY.fontSize, MIDLINE_DASH);
+        const baselineY = layout.firstBaseline + rowIndex * layout.rowSpacing;
+        [[LEFT_EDGE, layout.traceRight] as const, [layout.copyLeft, RIGHT_EDGE] as const].forEach(([left, right]) => {
+            drawLine(context, left, right, baselineY - metrics.ascender * layout.fontSize);
+            drawLine(context, left, right, baselineY - metrics.xHeight * layout.fontSize, MIDLINE_DASH);
             drawLine(context, left, right, baselineY);
         });
-        drawTracingWord(context, word, LEFT_EDGE, COPY.traceRight, baselineY, COPY.fontSize);
+        drawTracingWord(context, word, LEFT_EDGE, layout.traceRight, baselineY, layout.fontSize);
     });
 }
 
@@ -91,12 +95,12 @@ function drawDefinition(context: CanvasRenderingContext2D, definition: string, b
     });
 }
 
-function drawDefinitionRows(context: CanvasRenderingContext2D, words: readonly SpellingWord[], metrics: FontMetrics): void {
+function drawDefinitionRows(context: CanvasRenderingContext2D, words: readonly SpellingWord[], metrics: FontMetrics, layout: typeof DEFINITIONS): void {
     words.forEach(({ word, definition }, rowIndex) => {
-        const baselineY = DEFINITIONS.firstBaseline + rowIndex * DEFINITIONS.rowSpacing;
-        drawLine(context, LEFT_EDGE, DEFINITIONS.traceRight, baselineY - metrics.xHeight * DEFINITIONS.fontSize, MIDLINE_DASH);
-        drawLine(context, LEFT_EDGE, DEFINITIONS.traceRight, baselineY);
-        drawTracingWord(context, word, LEFT_EDGE, DEFINITIONS.traceRight, baselineY, DEFINITIONS.fontSize);
+        const baselineY = layout.firstBaseline + rowIndex * layout.rowSpacing;
+        drawLine(context, LEFT_EDGE, layout.traceRight, baselineY - metrics.xHeight * layout.fontSize, MIDLINE_DASH);
+        drawLine(context, LEFT_EDGE, layout.traceRight, baselineY);
+        drawTracingWord(context, word, LEFT_EDGE, layout.traceRight, baselineY, layout.fontSize);
         drawDefinition(context, definition, baselineY);
     });
 }
@@ -137,6 +141,25 @@ function drawCheckAnswer(
     context.fillText(answer, left + WORD_INSET, baselineY - 3);
 }
 
+// Every word of the set in small type, for a quick review on any day. It shrinks before it loses a word.
+function drawAllWords(context: CanvasRenderingContext2D, words: readonly SpellingWord[]): void {
+    const items = words.map(({ word }, wordIndex) => (wordIndex < words.length - 1 ? `${word},` : word));
+    const wrapAt = (fontSize: number): string[] => {
+        context.font = `normal ${fontSize}px ${SANS_SERIF_FONT}`;
+        return wrapWords([getMessages().worksheet.allSpellingWords, ...items], (line) => context.measureText(line).width <= RIGHT_EDGE - LEFT_EDGE);
+    };
+    let fontSize = ALL_WORDS.largestFontSize;
+    while (wrapAt(fontSize).length > ALL_WORDS.lineCount && fontSize > ALL_WORDS.smallestFontSize) {
+        fontSize = fontSize - 0.5;
+    }
+    context.fillStyle = COLOR_BLACK;
+    context.textAlign = 'left';
+    context.textBaseline = 'alphabetic';
+    wrapAt(fontSize).forEach((line, lineIndex) => {
+        context.fillText(line, LEFT_EDGE, ALL_WORDS.firstBaseline + lineIndex * ALL_WORDS.lineSpacing);
+    });
+}
+
 function drawTitle(context: CanvasRenderingContext2D, title: string): void {
     context.fillStyle = COLOR_BLACK;
     context.font = EXERCISE_TITLE_FONT;
@@ -147,8 +170,8 @@ function drawTitle(context: CanvasRenderingContext2D, title: string): void {
 
 /**
  * One spelling quadrant: the whole list to trace, a few words with their definitions, a few words
- * to trace and then copy, or the check, whose answers are the only ones spelling has. The cursive
- * fonts must be preloaded.
+ * to trace and then copy, or the check. The key fills in the check, and gives the practice quadrants
+ * the whole list to look at. The cursive fonts must be preloaded.
  */
 export function createSpellingExercise(section: SpellingSection): QuadrantExercise {
     if (!areCursiveFontsLoaded()) {
@@ -170,24 +193,35 @@ export function createSpellingExercise(section: SpellingSection): QuadrantExerci
         };
     }
 
-    return {
-        render({ context }: QuadrantContext): void {
-            const titles = getMessages().exerciseTitles;
-            // Heights are measured from the baseline, so this comes before the title moves it to the top
-            context.textBaseline = 'alphabetic';
-            const metrics = measureFontMetrics(context);
-            if (section.kind === 'list') {
-                drawTitle(context, titles.spellingList);
+    if (section.kind === 'list') {
+        return {
+            render({ context }: QuadrantContext): void {
+                drawTitle(context, getMessages().exerciseTitles.spellingList);
                 drawNumberedLines(context, section.words, ({ word }, left, right, baselineY) => {
                     drawTracingWord(context, word, left, right, baselineY, LIST.fontSize);
                 });
-            } else if (section.kind === 'definitions') {
-                drawTitle(context, titles.spellingDefinitions);
-                drawDefinitionRows(context, section.words, metrics);
-            } else {
-                drawTitle(context, titles.spellingCopy);
-                drawCopyRows(context, section.words, metrics);
             }
+        };
+    }
+
+    const drawPractice = ({ context }: QuadrantContext, isKey: boolean): void => {
+        const titles = getMessages().exerciseTitles;
+        // Heights are measured from the baseline, so this comes before the title moves it to the top
+        context.textBaseline = 'alphabetic';
+        const metrics = measureFontMetrics(context);
+        if (section.kind === 'definitions') {
+            drawTitle(context, titles.spellingDefinitions);
+            drawDefinitionRows(context, section.words, metrics, isKey ? DEFINITIONS_KEY : DEFINITIONS);
+        } else {
+            drawTitle(context, titles.spellingCopy);
+            drawCopyRows(context, section.words, metrics, isKey ? COPY_KEY : COPY);
         }
+        if (isKey) {
+            drawAllWords(context, section.allWords);
+        }
+    };
+    return {
+        render: (quadrantContext: QuadrantContext): void => drawPractice(quadrantContext, false),
+        renderAnswers: (quadrantContext: QuadrantContext): void => drawPractice(quadrantContext, true)
     };
 }

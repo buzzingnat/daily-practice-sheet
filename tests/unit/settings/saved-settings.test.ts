@@ -4,7 +4,7 @@ import {
     HALF_PAGE_COUNT_KEY,
     panelSelectionKey,
     parseSavedSettings,
-    parseSpellingHistory,
+    parseSpellingChoice,
     SavedSettings,
     SELECTED_TOPICS_KEY,
     VIEW_MODE_KEY
@@ -191,11 +191,13 @@ describe('parseSavedSettings round trip', () => {
     });
 });
 
-describe('parseSpellingHistory', () => {
-    test('keeps the lists it can read and forgets the rest', () => {
-        const list = { grade: '2nd', pattern: 'Ends in le', newWords: ['apple'], reviewWords: [], startsOver: false };
-        const damaged = [null, 7, 'apple', {}, { ...list, grade: '9th' }, { ...list, newWords: 'apple' }, { ...list, reviewWords: [3] }];
-        expect(parseSpellingHistory(JSON.stringify([...damaged, list]))).toEqual([list]);
-        expect(['{not json', '"text"', null].map(parseSpellingHistory)).toEqual([[], [], []]);
+describe('parseSpellingChoice', () => {
+    test('keeps what it can read, one part at a time, and falls back for the rest', () => {
+        const choice = { mode: 'theme', grade: '2nd', weeks: { '1st': 7, '2nd': 4 }, theme: 'Parts of a dog' };
+        expect(parseSpellingChoice(JSON.stringify(choice))).toEqual(choice);
+        const damaged = { mode: 'song', grade: '3rd', weeks: { '1st': 0, '2nd': '4', '3rd': 5, '4th': 1.5, '9th': 2 }, theme: 7 };
+        expect(parseSpellingChoice(JSON.stringify(damaged))).toEqual({ mode: 'grade', grade: '3rd', weeks: { '3rd': 5 }, theme: '' });
+        const first = { mode: 'grade', grade: '1st', weeks: {}, theme: '' };
+        expect(['{not json', '"text"', 'null', '{"weeks":null}', null].map(parseSpellingChoice)).toEqual([first, first, first, first, first]);
     });
 });

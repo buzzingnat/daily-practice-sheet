@@ -42,13 +42,13 @@ export function planSpellingSections(
     const hasCheck = sectionCount >= MINIMUM_SECTIONS_FOR_CHECK;
     return Array.from({ length: sectionCount }, (unused, sectionIndex): SpellingSection => {
         if (sectionIndex === 0) {
-            return { kind: 'list', words };
+            return { kind: 'list', words, allWords: words };
         } else if (hasCheck && sectionIndex === sectionCount - 1) {
-            return { kind: 'check', words };
+            return { kind: 'check', words, allWords: words };
         } else if (sectionIndex % 2 === 1) {
-            return { kind: 'definitions', words: takeWords('definitions', DEFINITION_WORDS_PER_SECTION, sectionIndex) };
+            return { kind: 'definitions', words: takeWords('definitions', DEFINITION_WORDS_PER_SECTION, sectionIndex), allWords: words };
         } else {
-            return { kind: 'copy', words: takeWords('copy', COPY_WORDS_PER_SECTION, sectionIndex) };
+            return { kind: 'copy', words: takeWords('copy', COPY_WORDS_PER_SECTION, sectionIndex), allWords: words };
         }
     });
 }

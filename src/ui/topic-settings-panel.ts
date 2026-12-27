@@ -17,43 +17,19 @@ import {
 } from '../settings/spelling-list';
 import { completeSpellingWord } from '../settings/spelling-word-lookup';
 import { TopicKey } from '../types';
-import { buildSuggestionControls } from './spelling-suggestion-controls';
+import { buildButton, buildSegments } from './form-controls';
+import { buildSpellingWordChooser } from './spelling-word-chooser';
 import { getMessages } from '../text/messages';
 
-/**
- * A group of radio buttons dressed as a segmented control. A radio group
- * cannot be emptied, so the one-must-stay rule comes free.
- */
 function buildSingleChoice(
     specification: PanelSpecification,
     selections: PanelSelections,
     onChange: () => void
 ): HTMLElement {
-    const row = document.createElement('div');
-    row.classList.add('choice-row');
-    const radioName = `setting-${specification.id}`;
-
-    specification.options.forEach((option) => {
-        const segment = document.createElement('label');
-        segment.classList.add('segment');
-
-        const radio = document.createElement('input');
-        radio.type = 'radio';
-        radio.name = radioName;
-        radio.value = option.value;
-        radio.checked = selections[specification.id].includes(option.value);
-        radio.addEventListener('change', () => {
-            selections[specification.id] = [option.value];
-            onChange();
-        });
-
-        const text = document.createElement('span');
-        text.textContent = option.label;
-        segment.appendChild(radio);
-        segment.appendChild(text);
-        row.appendChild(segment);
+    return buildSegments(`setting-${specification.id}`, specification.options, selections[specification.id][0], (value) => {
+        selections[specification.id] = [value];
+        onChange();
     });
-    return row;
 }
 
 /**
@@ -104,10 +80,7 @@ function buildMultipleChoice(
     };
 
     const makeChip = (label: string): HTMLButtonElement => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.classList.add('chip');
-        chip.textContent = label;
+        const chip = buildButton('chip', label);
         row.appendChild(chip);
         return chip;
     };
@@ -201,6 +174,9 @@ function buildTextEntry(
     textBox.rows = MAXIMUM_SPELLING_WORDS;
     textBox.setAttribute('aria-label', specification.heading);
     textBox.setAttribute('aria-describedby', hint.id);
+    // A phone would capitalize every line and correct every name, and the sheet prints what the box says
+    textBox.setAttribute('autocapitalize', 'none');
+    textBox.setAttribute('autocorrect', 'off');
     textBox.value = selections[specification.id][0] ?? '';
 
     const wordCount = document.createElement('p');
@@ -238,7 +214,7 @@ function buildTextEntry(
     textBox.addEventListener('input', takeText);
 
     showReading();
-    container.append(hint, buildSuggestionControls(textBox, selections, takeText), textBox, wordCount, problemList);
+    container.append(hint, buildSpellingWordChooser(textBox, takeText), textBox, wordCount, problemList);
     return container;
 }
 

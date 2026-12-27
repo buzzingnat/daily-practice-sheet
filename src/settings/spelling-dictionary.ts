@@ -19,7 +19,7 @@ export interface SpellingPattern {
     list: string;
 }
 
-// Words that sound alike, or near enough to trip on. One is always suggested with its partners from the same
+// Words that sound alike, or near enough to trip on. One is always listed with its partners from the same
 // grade or a younger one, and the answer key says which of them was meant, since the ear cannot.
 export const SOUND_ALIKES: readonly (readonly string[])[] = [
     ['its', "it's"],
@@ -99,7 +99,7 @@ export const BASE_WORDS: Readonly<Record<string, string>> = {
     division: 'divide'
 };
 
-// In teaching order within each grade, which is the order the button follows
+// In teaching order within each grade, which is the order the weeks follow
 export const SPELLING_PATTERNS: readonly SpellingPattern[] = [
     {
         grade: 'preschool',
@@ -542,7 +542,7 @@ export const SPELLING_PATTERNS: readonly SpellingPattern[] = [
     },
     {
         grade: '1st',
-        name: 'Review: words an accent can blur',
+        name: 'Words an accent can blur',
         list: `
             much: a lot of
             pen: a tool that writes with ink

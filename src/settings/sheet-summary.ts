@@ -1,6 +1,6 @@
 import {
     findConfigurableTopic,
-    findSummarizedPanels,
+    findPanelSpecifications,
     listChoices,
     PanelSelections,
     PanelSpecification,
@@ -51,7 +51,7 @@ export function describeTopicDetail(topic: TopicKey, selections: PanelSelections
     if (!configurableTopic) {
         return '';
     }
-    const details = findSummarizedPanels(configurableTopic)
+    const details = findPanelSpecifications(configurableTopic)
         .map((specification) => describePanel(specification, selections, isShort))
         .filter((detail) => detail !== '');
     return getMessages().ui.summary.joinPanels(details, isShort);

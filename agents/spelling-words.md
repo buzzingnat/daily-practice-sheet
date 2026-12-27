@@ -47,7 +47,7 @@ Word list source: [Basic English ordered wordlist](https://simple.wikipedia.org/
 
 | Pattern | Words |
 |---|---|
-| **Review: words an accent can blur** (9) | much, pen, pin, such, ten, than, then, thin, tin |
+| **Words an accent can blur** (9) | much, pen, pin, such, ten, than, then, thin, tin |
 | **Silent e** (30) | base, bite, bone, cake, fire, five, game, gave, hole, home, hope, late, line, made, name, nine, nose, note, page, safe, same, side, size, smile, snake, stone, these, those, time, wide |
 | **Double ee** (11) | bee, deep, feet, green, meet, need, seed, seem, sheep, sleep, tree |
 | **ea that says ee** (10) | cheap, clean, east, heat, leaf, meal, meat, read, sea, seat |
@@ -140,6 +140,18 @@ Word list source: [Basic English ordered wordlist](https://simple.wikipedia.org/
 | **Latin roots: port, dict, spect, struct, rupt** (9) | construct, dictionary, erupt, export, inspect, interrupt, predict, structure, transport |
 | **Greek roots: tele, auto, micro, bio, geo, thermo** (8) | autograph, automatic, biology, geography, geology, microphone, microscope, telescope |
 | **Kinds of stories** (5) | comedy, drama, fiction, romance, tragedy |
+
+## Themes
+
+Ten words each, outside the grades, from `src/settings/spelling-themes.ts`.
+
+| Theme | Words |
+|---|---|
+| **Parts of the body** | ankle, knee, wrist, thumb, elbow, finger, mouth, throat, shoulder, heart |
+| **Parts of a flower** | petal, stem, leaf, sepal, seed, stalk, pollen, nectar, stamen, pistil |
+| **Parts of a dog** | paw, claw, fur, tail, snout, whisker, muzzle, belly, teeth, coat |
+| **Parts of a building** | basement, floor, threshold, window, stairs, porch, attic, kitchen, hallway, chimney |
+| **Words about Martin Luther King Jr.** | dream, peace, freedom, speech, leader, justice, march, vote, equal, fair |
 
 ## Set aside
 

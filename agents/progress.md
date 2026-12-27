@@ -369,7 +369,7 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
 ### 2026-10-21 - Unused print-size code removed; PDF renamed (Human, documented by Claude)
 * **Status:** Done, not committed when written. `npm test` (33 files, 646 passed, 2 skipped), `tsc --noEmit`, `npm run test:types` and `npm run build` pass.
 * **Accomplished:**
-    * `settings/print-size.ts`: `QUICK_PICK_HALF_PAGES`, the `caption` field of `PrintSizeDescription`, and the helpers only the caption used (`pluralizePages`, the half-page label) are gone. The test that checked the caption went with them (20 cases).
+    * `settings/print-size.ts`: `291_PICK_HALF_PAGES`, the `caption` field of `PrintSizeDescription`, and the helpers only the caption used (`pluralizePages`, the half-page label) are gone. The test that checked the caption went with them (20 cases).
     * The downloaded file is now `practice-sheets.pdf` (was `educational-worksheet-batch.pdf`). Small task 3 is closed.
 * **Open Issues:** the paper check of the three-word identifier (8pt grey words, 20pt margin) is still to be recorded.
 
@@ -573,16 +573,19 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
     * Unchecked on paper, above all whether the small cursive in the full list is big enough to trace.
     * No capitals, apostrophes or accents, and only one list is kept.
 
-### 2026-12-27 - Suggested spelling words (Claude, with the human)
-* **Status:** Done on branch `spelling-dictionary`, committed, not merged. The quick suite (288), the full suite (323), both type checks and the build pass.
+### 2026-12-27 - Spelling words by week or theme (Claude, with the human)
+* **Status:** Done on branch `spelling-dictionary`, committed, not merged. The quick suite (291), the full suite (327), both type checks and the build pass.
 * **Accomplished:**
     * A dictionary of 1,086 words, preschool to fifth grade, grouped by spelling pattern, each with a definition of ten words or fewer.
-    * **Suggest 10 words** and **Same pattern again** on the Spelling card. A list mixes new words, a rule breaker and review, and a sound-alike always brings its partner. The page says which words are which, and asks before replacing typed ones.
-    * Apostrophes, capitals for days and months, and words of up to 14 letters. A typed word without a definition takes the dictionary's.
-    * The key of the spelling check names the word that is not meant: "write (not right)".
-    * Both buttons, the question, a reload and phone width were checked on the page, and printed sets were viewed with long words, apostrophes, capitals and sound-alikes.
-* **Decisions:** the human shaped the lists over many rounds: preschool is words to sound out, kindergarten is sight words, and every grade but preschool stays below 160 words. Lists with restrictive terms (Reading Rockets, Vocabulary.com) were not used. Of a Montgomery County school list, only words also on a second list of common misspellings were kept, apart from those the human later asked for separately. Words the human asked for are never cut without asking.
+    * A switch on the Spelling card between grades, each dealt into fixed weekly lists of ten, and five themes. It replaced two suggest buttons and their saved history, which never left this branch. The page says which words are new and which are review, and asks before replacing typed ones.
+    * Typed words keep their capitals, and names and places may have spaces, hyphens, full stops and accents. A typed word without a definition takes the dictionary's, unless its capital marks it as a name.
+    * The key of the spelling check names the word that is not meant: "write (not right)". The keys of the practice quadrants show the whole list in small type.
+    * The switch, the dropdowns, the replace question, a reload and phone width were checked on the page, where a long week name first pushed the card off a phone. A printed set was viewed with long words, names and accents.
+    * A second agent reviewed the work. It found two bugs, both fixed: the page asked before replacing its own list after a reload, and "Ángel Jr." was refused. Buttons, radio segments and dropdowns now come from one file, `ui/form-controls.ts`.
+* **Decisions:** the human shaped the lists over many rounds: preschool is words to sound out, kindergarten is sight words, and every grade but preschool stays below 160 words. Lists with restrictive terms (Reading Rockets, Vocabulary.com) were not used. Of a Montgomery County school list, only words also on a second list of common misspellings were kept, apart from those the human later asked for separately. Words the human asked for are never cut without asking. Themes may go above their grade, since the human follows the Montessori approach of teaching specialized words early.
 * **Open Issues:**
     * Unchecked on paper, and the definitions have not had a full read-through by the human.
     * The app cannot bring back missed words, since it never sees the check.
+    * A grade's last week holds what is left, so it can be mostly review: 5th grade's Week 27 has one new word.
+    * Repeated code from before this branch, found in the review and left for its own plan: the exercise title (13 copies), the `render`/`renderAnswers` pair (11), the stacked arithmetic drawing (3), `pickBetween` (3), and world map loading (2). `worksheet/generate-pdf-batch.ts` looks unused.
     * The teaching order and grades are judgment, not research.

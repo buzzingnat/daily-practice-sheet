@@ -1,6 +1,7 @@
 import { SPELLING_GRADES, SpellingGrade, SpellingWord } from '../types';
 import { BASE_WORDS, SOUND_ALIKES, SPELLING_PATTERNS } from './spelling-dictionary';
 import { normalizeSpellingWord, splitSpellingLine } from './spelling-list';
+import { SPELLING_THEMES } from './spelling-themes';
 
 export interface TaughtPattern {
     name: string;
@@ -8,21 +9,44 @@ export interface TaughtPattern {
     ruleBreakers: string[];
 }
 
-const ENTRIES = SPELLING_PATTERNS.map(({ grade, name, list, ruleBreakers }) => {
-    const words = list.trim().split('\n').map((line): SpellingWord => {
+export interface SpellingThemeWords {
+    name: string;
+    words: SpellingWord[];
+}
+
+function readList(list: string): SpellingWord[] {
+    return list.trim().split('\n').map((line) => {
         const { typedWord, definition } = splitSpellingLine(line.trim());
         return { word: normalizeSpellingWord(typedWord), definition };
     });
-    return { grade, name, words, ruleBreakers: (ruleBreakers ?? []).map(normalizeSpellingWord) };
+}
+
+const ENTRIES = SPELLING_PATTERNS.map(({ grade, name, list, ruleBreakers }) => {
+    return { grade, name, words: readList(list), ruleBreakers: (ruleBreakers ?? []).map(normalizeSpellingWord) };
 });
 
-const DEFINITIONS = new Map(ENTRIES.flatMap(({ words }) => words.map(({ word, definition }) => [word, definition] as const)));
+const THEME_ENTRIES = SPELLING_THEMES.map(({ name, list }) => ({ name, words: readList(list) }));
+
+// Where a theme and a grade both define a word, the grade's meaning is the everyday one, and the last entry wins
+const DEFINITIONS = new Map([...THEME_ENTRIES, ...ENTRIES].flatMap(({ words }) => {
+    return words.filter(({ definition }) => definition !== '').map(({ word, definition }) => [word, definition] as const);
+}));
+
+// The words that always have a capital, by how they look without it: "monday" still means Monday
+const CAPITALIZED_WORDS = new Map([...DEFINITIONS.keys()].map((word) => [word.toLowerCase(), word] as const).filter(([plain, word]) => {
+    return plain !== word && !DEFINITIONS.has(plain);
+}));
 
 const GRADES = new Map(ENTRIES.flatMap(({ grade, words }) => words.map(({ word }) => [word, grade] as const)));
 
 const PARTNERS = new Map(SOUND_ALIKES.map((group) => group.map(normalizeSpellingWord)).flatMap((group) => {
     return group.map((word) => [word, group.filter((other) => other !== word)] as const);
 }));
+
+// A capital the dictionary does not have marks a name, so Mark is not handed a scribble's definition
+function findDictionaryForm(word: string): string {
+    return DEFINITIONS.has(word) ? word : CAPITALIZED_WORDS.get(word) ?? word;
+}
 
 function findSoundAlikes(word: string): readonly string[] {
     return PARTNERS.get(word) ?? [];
@@ -33,9 +57,14 @@ function findSoundAlikes(word: string): readonly string[] {
  * words it could be mistaken for by ear. What the person typed always wins.
  */
 export function completeSpellingWord({ word, definition }: SpellingWord): SpellingWord {
-    const soundAlikes = findSoundAlikes(word);
-    const completed = { word, definition: definition !== '' ? definition : DEFINITIONS.get(word) ?? '' };
+    const dictionaryForm = findDictionaryForm(word);
+    const soundAlikes = findSoundAlikes(dictionaryForm);
+    const completed = { word, definition: definition !== '' ? definition : DEFINITIONS.get(dictionaryForm) ?? '' };
     return soundAlikes.length > 0 ? { ...completed, soundAlikes } : completed;
+}
+
+export function listThemes(): SpellingThemeWords[] {
+    return THEME_ENTRIES.map(({ name, words }) => ({ name, words: words.map(completeSpellingWord) }));
 }
 
 // The patterns of one grade, in teaching order
@@ -49,7 +78,7 @@ export function isInGrade(word: string, grade: SpellingGrade): boolean {
     return GRADES.get(word) === grade;
 }
 
-export function isInGradeOrYounger(word: string, grade: SpellingGrade): boolean {
+function isInGradeOrYounger(word: string, grade: SpellingGrade): boolean {
     const wordGrade = GRADES.get(word);
     return wordGrade !== undefined && SPELLING_GRADES.indexOf(wordGrade) <= SPELLING_GRADES.indexOf(grade);
 }

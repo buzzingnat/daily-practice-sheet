@@ -82,3 +82,50 @@ describe('renderTopicSettings', () => {
         expect(chipTexts).toContain('ui:allChip');
     });
 });
+
+describe('the spelling word chooser', () => {
+    // Rebuilt from the saved choice, as after a reload
+    function openCard(text: string): { textBox: HTMLTextAreaElement; press(label: string): void; isAsking(): boolean; choose(label: string, value: string): void } {
+        const container = document.createElement('div');
+        document.body.replaceChildren(container);
+        renderTopicSettings(container, 'spelling', { ...createDefaultSelections(), spelling: [text] }, () => undefined);
+        const textBox = container.querySelector('textarea');
+        const buttons = [...container.querySelectorAll('button')];
+        const dropdowns = [...container.querySelectorAll('select')];
+        if (!textBox) {
+            throw new Error('The spelling card has no text box.');
+        }
+        return {
+            textBox,
+            press: (label) => buttons.find((button) => button.textContent === label)?.click(),
+            isAsking: () => container.querySelector<HTMLElement>('[role=group]')?.hidden === false,
+            choose: (label, value) => {
+                const dropdown = dropdowns.find((candidate) => candidate.labels[0]?.textContent?.startsWith(label));
+                if (dropdown) {
+                    dropdown.value = value;
+                    dropdown.dispatchEvent(new Event('change'));
+                }
+            }
+        };
+    }
+
+    test('replaces typed words only when told to, and its own lists without asking, even after a reload', () => {
+        window.localStorage.clear();
+        const card = openCard('Maya');
+        card.press('Use these words');
+        expect([card.isAsking(), document.activeElement?.textContent]).toEqual([true, 'Keep my words']);
+        card.press('Keep my words');
+        expect([card.isAsking(), card.textBox.value]).toEqual([false, 'Maya']);
+        card.press('Use these words');
+        card.press('Replace them');
+        const firstWeek = card.textBox.value;
+        expect(firstWeek.split('\n')).toHaveLength(10);
+
+        // Another week is chosen but not used, and then the page is loaded again
+        card.choose('Week', '5');
+        const reloaded = openCard(firstWeek);
+        reloaded.press('Use these words');
+        expect(reloaded.isAsking()).toBe(false);
+        expect(reloaded.textBox.value).not.toBe(firstWeek);
+    });
+});

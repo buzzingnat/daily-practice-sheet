@@ -6,6 +6,7 @@ import {
     MINIMUM_HALF_PAGES
 } from '../settings/print-size';
 import { ANSWER_PLACEMENTS, AnswerPlacement, ViewMode } from '../types';
+import { buildButton, fillDropdown } from './form-controls';
 
 export interface SummaryBarState {
     selectedTopicCount: number;
@@ -59,10 +60,7 @@ function buildViewIcon(viewMode: ViewMode): SVGElement {
 }
 
 function buildStepperButton(label: string, text: string): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.classList.add('stepper-button');
-    button.textContent = text;
+    const button = buildButton('stepper-button', text);
     button.setAttribute('aria-label', label);
     return button;
 }
@@ -104,10 +102,7 @@ export function createSummaryBar(initialState: SummaryBarState, handlers: Summar
     pageDiagram.setAttribute('aria-hidden', 'true');
     stepper.append(decreaseButton, halfPageInput, increaseButton, pageDiagram);
     // The corner toggle: shrinks the whole bar to one row, or grows it back
-    const collapseButton = document.createElement('button');
-    collapseButton.type = 'button';
-    collapseButton.classList.add('summary-collapse');
-    collapseButton.textContent = '^';
+    const collapseButton = buildButton('summary-collapse', '^');
     collapseButton.addEventListener('click', () => {
         isCollapsed = !isCollapsed;
         render();
@@ -119,9 +114,7 @@ export function createSummaryBar(initialState: SummaryBarState, handlers: Summar
     const summaryText = document.createElement('p');
     summaryText.classList.add('summary-text');
     summaryText.id = 'summary-text';
-    const chevron = document.createElement('button');
-    chevron.type = 'button';
-    chevron.classList.add('summary-chevron');
+    const chevron = buildButton('summary-chevron', '');
     chevron.setAttribute('aria-controls', summaryText.id);
     chevron.addEventListener('click', () => {
         isExpanded = !isExpanded;
@@ -137,30 +130,22 @@ export function createSummaryBar(initialState: SummaryBarState, handlers: Summar
     viewToggle.setAttribute('aria-label', words.cardSize);
     const viewButtons = new Map<ViewMode, HTMLButtonElement>();
     (['compact', 'normal'] as const).forEach((viewMode) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.classList.add('view-toggle-button');
+        const button = buildButton('view-toggle-button', '');
         button.setAttribute('aria-label', viewMode === 'compact' ? words.compactView : words.normalView);
         button.appendChild(buildViewIcon(viewMode));
         button.addEventListener('click', () => handlers.onViewModeChange(viewMode));
         viewButtons.set(viewMode, button);
         viewToggle.appendChild(button);
     });
-    const makeButton = document.createElement('button');
-    makeButton.type = 'button';
+    const makeButton = buildButton('make-button', words.make);
     makeButton.id = MAKE_BUTTON_ID;
-    makeButton.classList.add('make-button');
-    makeButton.textContent = words.make;
     makeButton.addEventListener('click', handlers.onMake);
     const answerLabel = document.createElement('label');
     answerLabel.classList.add('answer-placement');
     const answerSelect = document.createElement('select');
-    ANSWER_PLACEMENTS.forEach((answerPlacement) => {
-        const option = document.createElement('option');
-        option.value = answerPlacement;
-        option.textContent = words.answerPlacements[answerPlacement];
-        answerSelect.appendChild(option);
-    });
+    fillDropdown(answerSelect, ANSWER_PLACEMENTS.map((answerPlacement) => {
+        return { value: answerPlacement, label: words.answerPlacements[answerPlacement] };
+    }), state.answerPlacement);
     answerSelect.addEventListener('change', () => {
         const chosen = ANSWER_PLACEMENTS.find((answerPlacement) => answerPlacement === answerSelect.value);
         if (chosen) {

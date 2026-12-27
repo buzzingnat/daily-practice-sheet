@@ -76,11 +76,16 @@ export const CHINESE_SCOPES = ['up-to', 'only'] as const;
 
 export type ChineseScope = typeof CHINESE_SCOPES[number];
 
-// How hard the suggested spelling words are, roughly. Preschool words can be sounded out and
+// How hard the listed spelling words are, roughly. Preschool words can be sounded out and
 // kindergarten words are known at a glance; from first grade on, the spelling has to be learned.
 export const SPELLING_GRADES = ['preschool', 'kindergarten', '1st', '2nd', '3rd', '4th', '5th'] as const;
 
 export type SpellingGrade = typeof SPELLING_GRADES[number];
+
+// Where the words for the text box come from: a grade's week, or a theme that heeds no grade
+export const SPELLING_MODES = ['grade', 'theme'] as const;
+
+export type SpellingMode = typeof SPELLING_MODES[number];
 
 // A word to spell, and what it means; the definition is empty when nobody supplied one
 export interface SpellingWord {
@@ -95,6 +100,8 @@ export interface SpellingWord {
 export interface SpellingSection {
     kind: 'list' | 'definitions' | 'copy' | 'check';
     words: readonly SpellingWord[];
+    // The whole list, for the answer key to show whichever few words are being practiced
+    allWords: readonly SpellingWord[];
 }
 
 // Topics that come with a settings panel
@@ -108,7 +115,7 @@ export type ConfigurableTopic = typeof CONFIGURABLE_TOPICS[number];
 // Settings panels. A topic usually has one, named for the topic, but may have several.
 export const PANEL_IDS = [
     'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'katakana', 'chineseCharacters',
-    'chineseScope', 'cursiveLetters', 'cursiveLayout', 'spellingGrade', 'spelling', 'countries'
+    'chineseScope', 'cursiveLetters', 'cursiveLayout', 'spelling', 'countries'
 ] as const;
 
 export type PanelId = typeof PANEL_IDS[number];
