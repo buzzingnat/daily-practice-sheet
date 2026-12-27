@@ -587,5 +587,15 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
     * Unchecked on paper, and the definitions have not had a full read-through by the human.
     * The app cannot bring back missed words, since it never sees the check.
     * A grade's last week holds what is left, so it can be mostly review: 5th grade's Week 27 has one new word.
-    * Repeated code from before this branch, found in the review and left for its own plan: the exercise title (13 copies), the `render`/`renderAnswers` pair (11), the stacked arithmetic drawing (3), `pickBetween` (3), and world map loading (2). `worksheet/generate-pdf-batch.ts` looks unused.
     * The teaching order and grades are judgment, not research.
+
+### 2026-12-27 - Repeated code in the exercises shared (Claude, with the human)
+* **Status:** Done on branch `shared-exercise-code`, which starts from `spelling-dictionary`. Committed, not merged or pushed. The quick suite (291), the full suite (327), both type checks and the build pass.
+* **Accomplished:**
+    * One function each for the exercise title (13 copies), the `render`/`renderAnswers` pair (11), the stacked arithmetic drawing (3), `pickBetween` (3) and world map loading (2). `pickLevel` and `pickLayout` became calls to `pickOne`.
+    * Removed `worksheet/generate-pdf-batch.ts` and `loadImage`, which nothing used.
+    * Nothing printed changed. A recording of every canvas call and setting over all 15 topics and 20 seeds, identifiers included, was identical after each step. In the browser, 661 quadrants drawn by the old and new code matched to the pixel.
+* **Decisions:** the title and the answer pair live in `worksheet/`, since topic folders may not import from `exercises/` itself. Left apart on purpose: the short font strings, the cursive and spelling guide lines (they set different things, so sharing them would change identifiers), the clipped map drawing and the shrink-to-fit routines.
+* **Open Issues:**
+    * Drawings that include an emoji can differ by a hair from run to run on a graphics card, so compare pictures with `willReadFrequently` canvases.
+    * Test helpers still repeat in places.
