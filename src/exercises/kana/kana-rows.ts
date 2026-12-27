@@ -1,86 +1,95 @@
-import { KANA_ROWS, KanaRow } from '../../types';
+import { KANA_ROWS, KanaRow, KanaScript } from '../../types';
 
 export interface KanaCard {
+    script: KanaScript;
     character: string;
     pronunciationHint: string;
 }
 
-// Every basic hiragana character, filed by row of the chart. The hints are English
+// One sound and both ways to write it. The hint belongs to the sound, so it is written once.
+export interface KanaSound {
+    hiragana: string;
+    katakana: string;
+    pronunciationHint: string;
+}
+
+// Every basic sound, filed by row of the chart. The hints are English
 // approximations, as friendly as an approximation can be.
-export const KANA_ROW_CARDS: Record<KanaRow, readonly KanaCard[]> = {
+export const KANA_ROW_SOUNDS: Record<KanaRow, readonly KanaSound[]> = {
     'vowels': [
-        { character: 'あ', pronunciationHint: '"a" pronounce "ah", as in father.' },
-        { character: 'い', pronunciationHint: '"i" pronounce "ee", as in meet.' },
-        { character: 'う', pronunciationHint: '"u" pronounce "oo", as in boot.' },
-        { character: 'え', pronunciationHint: '"e" pronounce "eh", as in bet.' },
-        { character: 'お', pronunciationHint: '"o" pronounce "oa", as in boat.' }
+        { hiragana: 'あ', katakana: 'ア', pronunciationHint: '"a" pronounce "ah", as in father.' },
+        { hiragana: 'い', katakana: 'イ', pronunciationHint: '"i" pronounce "ee", as in meet.' },
+        { hiragana: 'う', katakana: 'ウ', pronunciationHint: '"u" pronounce "oo", as in boot.' },
+        { hiragana: 'え', katakana: 'エ', pronunciationHint: '"e" pronounce "eh", as in bet.' },
+        { hiragana: 'お', katakana: 'オ', pronunciationHint: '"o" pronounce "oa", as in boat.' }
     ],
     'k': [
-        { character: 'か', pronunciationHint: '"ka" pronounce "kah", as in car.' },
-        { character: 'き', pronunciationHint: '"ki" pronounce "kee", as in key.' },
-        { character: 'く', pronunciationHint: '"ku" pronounce "koo", as in cool.' },
-        { character: 'け', pronunciationHint: '"ke" pronounce "keh", as in kelp.' },
-        { character: 'こ', pronunciationHint: '"ko" pronounce "koh", as in coat.' }
+        { hiragana: 'か', katakana: 'カ', pronunciationHint: '"ka" pronounce "kah", as in car.' },
+        { hiragana: 'き', katakana: 'キ', pronunciationHint: '"ki" pronounce "kee", as in key.' },
+        { hiragana: 'く', katakana: 'ク', pronunciationHint: '"ku" pronounce "koo", as in cool.' },
+        { hiragana: 'け', katakana: 'ケ', pronunciationHint: '"ke" pronounce "keh", as in kelp.' },
+        { hiragana: 'こ', katakana: 'コ', pronunciationHint: '"ko" pronounce "koh", as in coat.' }
     ],
     's': [
-        { character: 'さ', pronunciationHint: '"sa" pronounce "sah", as in soft.' },
-        { character: 'し', pronunciationHint: '"shi" pronounce "shee", as in sheep.' },
-        { character: 'す', pronunciationHint: '"su" pronounce "soo", as in soon.' },
-        { character: 'せ', pronunciationHint: '"se" pronounce "seh", as in set.' },
-        { character: 'そ', pronunciationHint: '"so" pronounce "soh", as in soda.' }
+        { hiragana: 'さ', katakana: 'サ', pronunciationHint: '"sa" pronounce "sah", as in soft.' },
+        { hiragana: 'し', katakana: 'シ', pronunciationHint: '"shi" pronounce "shee", as in sheep.' },
+        { hiragana: 'す', katakana: 'ス', pronunciationHint: '"su" pronounce "soo", as in soon.' },
+        { hiragana: 'せ', katakana: 'セ', pronunciationHint: '"se" pronounce "seh", as in set.' },
+        { hiragana: 'そ', katakana: 'ソ', pronunciationHint: '"so" pronounce "soh", as in soda.' }
     ],
     't': [
-        { character: 'た', pronunciationHint: '"ta" pronounce "tah", as in taco.' },
-        { character: 'ち', pronunciationHint: '"chi" pronounce "chee", as in cheese.' },
-        { character: 'つ', pronunciationHint: '"tsu" pronounce "tsoo", as in tsunami.' },
-        { character: 'て', pronunciationHint: '"te" pronounce "teh", as in ten.' },
-        { character: 'と', pronunciationHint: '"to" pronounce "toh", as in toe.' }
+        { hiragana: 'た', katakana: 'タ', pronunciationHint: '"ta" pronounce "tah", as in taco.' },
+        { hiragana: 'ち', katakana: 'チ', pronunciationHint: '"chi" pronounce "chee", as in cheese.' },
+        { hiragana: 'つ', katakana: 'ツ', pronunciationHint: '"tsu" pronounce "tsoo", as in tsunami.' },
+        { hiragana: 'て', katakana: 'テ', pronunciationHint: '"te" pronounce "teh", as in ten.' },
+        { hiragana: 'と', katakana: 'ト', pronunciationHint: '"to" pronounce "toh", as in toe.' }
     ],
     'n': [
-        { character: 'な', pronunciationHint: '"na" pronounce "nah", as in nachos.' },
-        { character: 'に', pronunciationHint: '"ni" pronounce "nee", as in needle.' },
-        { character: 'ぬ', pronunciationHint: '"nu" pronounce "noo", as in noodle.' },
-        { character: 'ね', pronunciationHint: '"ne" pronounce "neh", as in net.' },
-        { character: 'の', pronunciationHint: '"no" pronounce "noh", as in nose.' }
+        { hiragana: 'な', katakana: 'ナ', pronunciationHint: '"na" pronounce "nah", as in nachos.' },
+        { hiragana: 'に', katakana: 'ニ', pronunciationHint: '"ni" pronounce "nee", as in needle.' },
+        { hiragana: 'ぬ', katakana: 'ヌ', pronunciationHint: '"nu" pronounce "noo", as in noodle.' },
+        { hiragana: 'ね', katakana: 'ネ', pronunciationHint: '"ne" pronounce "neh", as in net.' },
+        { hiragana: 'の', katakana: 'ノ', pronunciationHint: '"no" pronounce "noh", as in nose.' }
     ],
     'h': [
-        { character: 'は', pronunciationHint: '"ha" pronounce "hah", as in haha.' },
-        { character: 'ひ', pronunciationHint: '"hi" pronounce "hee", as in heat.' },
-        { character: 'ふ', pronunciationHint: '"fu" pronounce "foo" or "hoo", as in fool or hula-hoop.' },
-        { character: 'へ', pronunciationHint: '"he" pronounce "heh", as in help.' },
-        { character: 'ほ', pronunciationHint: '"ho" pronounce "hoh", as in hope.' }
+        { hiragana: 'は', katakana: 'ハ', pronunciationHint: '"ha" pronounce "hah", as in haha.' },
+        { hiragana: 'ひ', katakana: 'ヒ', pronunciationHint: '"hi" pronounce "hee", as in heat.' },
+        { hiragana: 'ふ', katakana: 'フ', pronunciationHint: '"fu" pronounce "foo" or "hoo", as in fool or hula-hoop.' },
+        { hiragana: 'へ', katakana: 'ヘ', pronunciationHint: '"he" pronounce "heh", as in help.' },
+        { hiragana: 'ほ', katakana: 'ホ', pronunciationHint: '"ho" pronounce "hoh", as in hope.' }
     ],
     'm': [
-        { character: 'ま', pronunciationHint: '"ma" pronounce "mah", as in mama.' },
-        { character: 'み', pronunciationHint: '"mi" pronounce "mee", as in meet.' },
-        { character: 'む', pronunciationHint: '"mu" pronounce "moo", as in mood.' },
-        { character: 'め', pronunciationHint: '"me" pronounce "meh", as in mess.' },
-        { character: 'も', pronunciationHint: '"mo" pronounce "moh", as in more.' }
+        { hiragana: 'ま', katakana: 'マ', pronunciationHint: '"ma" pronounce "mah", as in mama.' },
+        { hiragana: 'み', katakana: 'ミ', pronunciationHint: '"mi" pronounce "mee", as in meet.' },
+        { hiragana: 'む', katakana: 'ム', pronunciationHint: '"mu" pronounce "moo", as in mood.' },
+        { hiragana: 'め', katakana: 'メ', pronunciationHint: '"me" pronounce "meh", as in mess.' },
+        { hiragana: 'も', katakana: 'モ', pronunciationHint: '"mo" pronounce "moh", as in more.' }
     ],
     'y': [
-        { character: 'や', pronunciationHint: '"ya" pronounce "yah", as in yacht.' },
-        { character: 'ゆ', pronunciationHint: '"yu" pronounce "yoo", as in you.' },
-        { character: 'よ', pronunciationHint: '"yo" pronounce "yoh", as in yoga.' }
+        { hiragana: 'や', katakana: 'ヤ', pronunciationHint: '"ya" pronounce "yah", as in yacht.' },
+        { hiragana: 'ゆ', katakana: 'ユ', pronunciationHint: '"yu" pronounce "yoo", as in you.' },
+        { hiragana: 'よ', katakana: 'ヨ', pronunciationHint: '"yo" pronounce "yoh", as in yoga.' }
     ],
     'r': [
-        { character: 'ら', pronunciationHint: '"ra" pronounce "rah" or "lah", as in rock or lock.' },
-        { character: 'り', pronunciationHint: '"ri" pronounce "ree" or "lee", as in reed or lean.' },
-        { character: 'る', pronunciationHint: '"ru" pronounce "roo" or "loo", as in ruin or loop.' },
-        { character: 'れ', pronunciationHint: '"re" pronounce "reh" or "leh", as in red or let.' },
-        { character: 'ろ', pronunciationHint: '"ro" pronounce "roh" or "loh", as in road or low.' }
+        { hiragana: 'ら', katakana: 'ラ', pronunciationHint: '"ra" pronounce "rah" or "lah", as in rock or lock.' },
+        { hiragana: 'り', katakana: 'リ', pronunciationHint: '"ri" pronounce "ree" or "lee", as in reed or lean.' },
+        { hiragana: 'る', katakana: 'ル', pronunciationHint: '"ru" pronounce "roo" or "loo", as in ruin or loop.' },
+        { hiragana: 'れ', katakana: 'レ', pronunciationHint: '"re" pronounce "reh" or "leh", as in red or let.' },
+        { hiragana: 'ろ', katakana: 'ロ', pronunciationHint: '"ro" pronounce "roh" or "loh", as in road or low.' }
     ],
     'wn': [
-        { character: 'わ', pronunciationHint: '"wa" pronounce "wah", as in walk.' },
-        { character: 'を', pronunciationHint: '"wo" pronounce "oh", as in oak. Ignore the w.' },
-        { character: 'ん', pronunciationHint: '"n" pronounce a soft "n", as in sun.' }
+        { hiragana: 'わ', katakana: 'ワ', pronunciationHint: '"wa" pronounce "wah", as in walk.' },
+        { hiragana: 'を', katakana: 'ヲ', pronunciationHint: '"wo" pronounce "oh", as in oak. Ignore the w.' },
+        { hiragana: 'ん', katakana: 'ン', pronunciationHint: '"n" pronounce a soft "n", as in sun.' }
     ]
 };
 
 /**
- * Every card from the chosen rows, in chart order.
+ * Every card from the chosen rows, in chart order, written in the chosen script.
  */
-export function listKanaCards(rows: readonly KanaRow[]): KanaCard[] {
+export function listKanaCards(script: KanaScript, rows: readonly KanaRow[]): KanaCard[] {
     return KANA_ROWS
         .filter((row) => rows.includes(row))
-        .flatMap((row) => KANA_ROW_CARDS[row]);
+        .flatMap((row) => KANA_ROW_SOUNDS[row])
+        .map((sound) => ({ script, character: sound[script], pronunciationHint: sound.pronunciationHint }));
 }

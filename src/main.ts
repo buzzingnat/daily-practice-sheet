@@ -22,7 +22,7 @@ import { loadGeographyData, createGeographyExercise } from './exercises/geograph
 import { loadRegionMapData } from './exercises/geography/region-map-data';
 import { createRegionMapExercise } from './exercises/geography/region-map-exercise';
 import { AnswerPlacement, TOPIC_KEYS, TopicKey, ViewMode } from './types';
-import { KANA_IMAGE_URL, COLOR_MEDIUM_GREY, COLOR_WHITE, MAXIMUM_TOPIC_COUNT } from './constants';
+import { KANA_IMAGE_URLS, COLOR_MEDIUM_GREY, COLOR_WHITE, MAXIMUM_TOPIC_COUNT } from './constants';
 import {
     findConfigurableTopic,
     resolveTopicSettings,
@@ -56,6 +56,7 @@ const localState: Record<TopicKey, number>= {
     division: 0,
     skipCounting: 0,
     hiragana: 0,
+    katakana: 0,
     chineseCharacters: 0,
     cursiveLetters: 0,
     continents: 0,
@@ -166,6 +167,7 @@ function createExerciseFromSpecification(specification: ExampleSpecification): Q
         return createSkipCountingExercise(specification.grade);
     } else if (specification.type === 'kana') {
         return createKanaExercise(
+            specification.script,
             specification.character,
             specification.pronunciation
         );
@@ -382,6 +384,12 @@ function applyPageWords(): void {
     setText('page-subheading', words.subheading);
     setText('credit-before-link', words.creditBeforeLink);
     setText('credit-after-link', words.creditAfterLink);
+    setText('hiragana-credit-image', words.hiraganaCreditImage);
+    setText('hiragana-credit-authors', words.hiraganaCreditAuthors);
+    setText('hiragana-credit-license', words.hiraganaCreditLicense);
+    setText('katakana-credit-image', words.katakanaCreditImage);
+    setText('katakana-credit-author', words.katakanaCreditAuthor);
+    setText('katakana-credit-license', words.katakanaCreditLicense);
     document.getElementById('logo')?.setAttribute('alt', words.logoAlt);
 }
 
@@ -389,8 +397,9 @@ async function initializeApp() {
     applyPageWords();
     try {
         // preload all image assets
-        const [kanaGuide] = await Promise.all([
-            getSharedImage(KANA_IMAGE_URL),
+        const [hiraganaGuide, katakanaGuide] = await Promise.all([
+            getSharedImage(KANA_IMAGE_URLS.hiragana),
+            getSharedImage(KANA_IMAGE_URLS.katakana),
             loadGeographyData(),
             loadRegionMapData(),
             loadCursiveFonts(),
@@ -399,7 +408,7 @@ async function initializeApp() {
             preloadMascotImages()
         ]);
 
-        console.log("Assets ready! Assembling worksheet preview...", {kanaGuide});
+        console.log("Assets ready! Assembling worksheet preview...", {hiraganaGuide, katakanaGuide});
 
         // Now that the image is 100% ready, safely create your component layouts
         renderApp();

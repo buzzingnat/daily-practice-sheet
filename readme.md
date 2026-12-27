@@ -63,7 +63,16 @@ The Key menu beside the Make button chooses where the answer pages go:
 * **At the end** (the default): every question page, then every answer page.
 * **On the back:** each question page is followed by its own answers, so a double-sided print has questions on the front of every sheet and their answers behind them. Flip on the **long** edge; a short-edge flip puts the answers upside down behind the wrong half.
 
-Tracing topics (hiragana, Chinese characters, cursive) have no answers. When nothing else is chosen, the PDF holds question pages only, whichever is picked.
+Tracing topics (hiragana, katakana, Chinese characters, cursive) have no answers. When nothing else is chosen, the PDF holds question pages only, whichever is picked.
+
+## Kana stroke-order images and credits
+The guide characters are cropped from two tables on Wikimedia Commons, both used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/):
+* **Hiragana:** `public/img/hiragana-stroke-order.png`, from [Table hiragana.svg](https://commons.wikimedia.org/wiki/File:Table_hiragana.svg) (February 2007), by User:Pmx, based on "Table hiragana.jpg" by Karine Widmer of [escale-japon.com](http://www.escale-japon.com).
+* **Katakana:** `public/img/katakana-stroke-order.png`, from [Table katakana-be.svg](https://commons.wikimedia.org/wiki/File:Table_katakana-be.svg) (29 December 2014), by Paganetz. Its Belarusian labels fall outside the crop.
+
+Changes made: each table is a 3840 x 2320 PNG copy, and single characters are cropped from it and scaled. In the katakana table, two stroke numbers were corrected before copying: the 1 and 2 of メ (me) were the wrong way round, and the third stroke of ヲ (wo) had no number. The license asks for the credits in the page footer, and asks that adapted versions of the images be shared under the same license.
+
+The drawings behind both images are in `source-art/`, for remaking them at another size; the app does not load them. `Table_hiragana.svg` is as downloaded, and `Table_katakana-be-fixed-stroke-order.svg` carries the two corrections above. A new size also means new crop measurements in `src/exercises/kana/kana-exercise.ts`.
 
 ## Mascot art and credits
 Each half-page carries a black-and-white animal in a speech bubble, to be colored in. The animals come from the sheet at `public/img/mascots/various-animals.svg`, from [abbythepup.com](https://www.abbythepup.com). Its About Us page (read 2026-10-19) says: "The content is provided under a Creative Commons Public Domain Dedication (CC0)." The credit in the page footer is a courtesy, not a requirement. The site's Terms and Conditions page carries standard all-rights-reserved wording that does not match; this project follows the explicit CC0 statement.

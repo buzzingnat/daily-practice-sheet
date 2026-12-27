@@ -73,7 +73,7 @@ describe('parseSavedSettings with malformed values', () => {
 
 describe('parseSavedSettings with stray and duplicate values', () => {
     const untidy = parseFrom({
-        [SELECTED_TOPICS_KEY]: JSON.stringify(['countries', 'katakana', 'addition', 'addition', 7]),
+        [SELECTED_TOPICS_KEY]: JSON.stringify(['countries', 'hieroglyphs', 'addition', 'addition', 7]),
         [HALF_PAGE_COUNT_KEY]: '99',
         [panelSelectionKey('hiragana')]: JSON.stringify(['k', 'zz', 'vowels', 'k']),
         [panelSelectionKey('fractions')]: JSON.stringify(['3rd', '1st']),

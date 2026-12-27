@@ -6,6 +6,7 @@ import { ChineseCharacterCard, listChinesePracticeCards } from '../exercises/chi
 import {
     CursiveLayoutName,
     GradeLevel,
+    KanaScript,
     MultiplicationSettings,
     PopulatedRegion,
     TopicKey,
@@ -21,7 +22,7 @@ export type ExampleSpecification =
     | { type: 'multiplication'; settings: MultiplicationSettings }
     | { type: 'division'; grade: GradeLevel }
     | { type: 'skipCounting'; grade: GradeLevel }
-    | { type: 'kana'; character: string; pronunciation: string }
+    | { type: 'kana'; script: KanaScript; character: string; pronunciation: string }
     | { type: 'chineseCharacter'; card: ChineseCharacterCard }
     | { type: 'cursive'; letter: string; layout: CursiveLayoutName }
     | { type: 'geography'; continent: Continent }
@@ -85,10 +86,10 @@ function buildTopicExamples(topic: TopicKey, settings: TopicSettings): ExampleSp
         return [{ type: 'division', grade: settings.division.level }];
     } else if (topic === 'skipCounting') {
         return [{ type: 'skipCounting', grade: settings.skipCounting.level }];
-    } else if (topic === 'hiragana') {
-        const card = listKanaCards(settings.hiragana.rows)[0];
+    } else if (topic === 'hiragana' || topic === 'katakana') {
+        const card = listKanaCards(topic, settings[topic].rows)[0];
         return card
-            ? [{ type: 'kana', character: card.character, pronunciation: card.pronunciationHint }]
+            ? [{ type: 'kana', script: card.script, character: card.character, pronunciation: card.pronunciationHint }]
             : [];
     } else if (topic === 'chineseCharacters') {
         // The newest group's first character: what the chosen setting is about

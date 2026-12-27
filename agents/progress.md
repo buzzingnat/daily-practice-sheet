@@ -524,3 +524,38 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
     * The human ran the tests and checked the printing.
     * A second agent reviewed the change and found no functional defects. Its small findings were applied: a dead CSS rule removed, the menu's text raised to 16px so iPhones do not zoom, and the flip reminder tied to the menu for screen readers.
 * **Decisions:** the human chose the menu over a two-button toggle or two Make buttons, the label "Key" over the longer "Answers", and question pages alone (no blank backs) when nothing chosen has an answer.
+
+### 2026-12-26 - New hiragana stroke-order images (Claude, with the human)
+* **Status:** Done on branch `hiragana-stroke-order-table`, committed, not merged. The quick suite (272), the full suite (306), both type checks and the build pass.
+* **Accomplished:**
+    * The guide characters come from `public/img/hiragana-stroke-order.png`, which has no colored backgrounds to print. They keep their old size and place on the sheet.
+    * The table reads right to left, so `kana-exercise.ts` counts columns from the right.
+    * All 46 characters were drawn through the real exercise and checked by eye against their tracing characters, and a PDF page was checked.
+    * The page footer and `readme.md` credit the image, as its license (CC BY-SA 3.0) asks.
+    * The old chart, `kana-stroke-order.jpg`, is gone; git history keeps it.
+* **Decisions:** the human supplied the image, and named Wikimedia's `Table_katakana-be.svg` in place of the old chart's katakana. It is recorded in `readme.md` and not added, since no exercise uses it yet.
+* **Open Issues:**
+    * Unchecked on paper.
+
+### 2026-12-26 - Katakana exercises (Claude, with the human)
+* **Status:** Done on branch `hiragana-stroke-order-table`, committed after the hiragana images, not merged. The quick suite (273), the full suite (307), both type checks and the build pass.
+* **Accomplished:**
+    * Katakana is its own topic, with its own card, row chips, saved settings and shuffled deck. It shares the kana exercise, pronunciation hints and crop measurements with hiragana.
+    * The guide characters come from `public/img/katakana-stroke-order.png`, drawn from the human's copy of Wikimedia's `Table_katakana-be.svg`, and credited in the footer and `readme.md`.
+    * The crop is 2 image pixels taller than in the hiragana entry above, to keep the last stroke number of the katakana "n" whole.
+    * All 46 characters were drawn through the real exercise and checked by eye against their tracing characters, and a PDF page with both scripts was checked.
+    * A second agent reviewed both changes and compared the stroke orders with the old chart and standard order. The source table had the strokes of the katakana "me" numbered backwards and no number on the third stroke of "wo"; both were corrected in the PNG. The kana deck test now deals through `instantiateExercise`, which a crossed wire used to slip past.
+* **Decisions:** the human chose a separate katakana topic over one kana topic with a script choice.
+* **Open Issues:**
+    * Unchecked on paper.
+    * Neither script has marked or combined sounds (ga, pa, kya) or the long vowel mark.
+
+### 2026-12-26 - Sharper kana guide characters (Claude, with the human)
+* **Status:** Done on branch `hiragana-stroke-order-table`, committed, not merged. The quick suite (273), the full suite (307), both type checks and the build pass.
+* **Accomplished:**
+    * The human saw blurry numbers and arrows in the PDFs. Each character was cropped at 142 pixels tall and stretched to 279.
+    * Both charts were redrawn from their SVG originals at 3840 x 2320, twice the old size, and the crop measurements in `kana-exercise.ts` doubled to match. Nothing is stretched now, and characters keep their size and place on the sheet. The corrections to the katakana "me" and "wo" are kept.
+    * All 92 crops were measured and none cuts into its character, arrows or numbers. All were viewed through the real exercise, and an enlarged PDF page was compared with one from before.
+* **Decisions:** the human chose larger charts over also drawing kana at twice the detail in the PDF, which can follow if paper asks for it. The two images now total about 1.3 MB, up from about 0.6 MB.
+* **Open Issues:**
+    * Unchecked on paper.

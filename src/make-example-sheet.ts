@@ -22,6 +22,7 @@ export async function executeTestSheetGeneration(): Promise<void> {
 
     // Top-Right Quadrant: Student practices the Hiragana character 'う'
     topRight: createKanaExercise(
+      'hiragana',
       'う',
       '"u" pronounce "oo", as in zoo.'
     ),
@@ -37,6 +38,7 @@ export async function executeTestSheetGeneration(): Promise<void> {
   const bottomHalfLayout: HalfPageLayout = {
     // Top-Left Quadrant: Student practices a different Hiragana character 'あ'
     topLeft: createKanaExercise(
+      'hiragana',
       'あ',
       '"a" pronounce "ah", as in father.'
     ),

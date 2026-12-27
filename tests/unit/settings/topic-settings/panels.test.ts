@@ -89,9 +89,11 @@ describe('PANEL_SPECIFICATIONS', () => {
                 offenders.push(`${topic}: not the three grade levels`);
             }
         });
-        if (JSON.stringify(offered('hiragana')) !== JSON.stringify(KANA_ROWS)) {
-            offenders.push('hiragana: not one chip per kana row');
-        }
+        (['hiragana', 'katakana'] as const).forEach((script) => {
+            if (JSON.stringify(offered(script)) !== JSON.stringify(KANA_ROWS)) {
+                offenders.push(`${script}: not one chip per kana row`);
+            }
+        });
         if (JSON.stringify(offered('cursiveLetters')) !== JSON.stringify(CURSIVE_GROUPS)) {
             offenders.push('cursiveLetters: not one chip per cursive set');
         }
