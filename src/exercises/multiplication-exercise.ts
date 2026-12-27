@@ -4,10 +4,10 @@ import { MultiplicationSettings, RandomSource } from '../types';
 import {
     COLOR_BLACK,
     COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
 import { pickFromWithRareZero } from './problem-numbers';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
 
 export interface MultiplicationProblem {
     topNumber: number;
@@ -76,12 +76,8 @@ export function createMultiplicationExercise(
         const width = quadrantContext.width;
 
         // Title text, with the level tag appended
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.multiplication, messages.levelTags.multiplication(settings)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.multiplication, messages.levelTags.multiplication(settings)));
 
         // Arrange the math columns evenly across the available width
         const totalProblems = problems.length;

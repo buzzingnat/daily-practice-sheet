@@ -4,9 +4,9 @@ import { GradeLevel } from '../types';
 import {
     COLOR_BLACK,
     COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
     EXERCISE_FRACTION_ANSWER_FONT
 } from '../constants';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
 
 interface FractionProblem {
     numerator: number;
@@ -156,12 +156,8 @@ export function createFractionsExercise(
         const width = quadrantContext.width;
 
         // Render Main Quadrant Header Typography
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.fractions, messages.levelTags.fractions(gradeLevel)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.fractions, messages.levelTags.fractions(gradeLevel)));
 
         // Math Layout Positioning Mechanics (Splitting the 266px width area space)
         const circleRadius = 32;

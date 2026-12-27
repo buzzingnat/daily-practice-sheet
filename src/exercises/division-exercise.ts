@@ -4,9 +4,9 @@ import { GradeLevel, RandomSource } from '../types';
 import {
     COLOR_BLACK,
     COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
 
 export interface DivisionProblem {
     dividend: number;
@@ -82,12 +82,8 @@ export function createDivisionExercise(
         const width = quadrantContext.width;
 
         // Title text, with the level tag appended
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.division, messages.levelTags.division(gradeLevel)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.division, messages.levelTags.division(gradeLevel)));
 
         // Arrange the brackets evenly across the available width
         const totalProblems = problems.length;

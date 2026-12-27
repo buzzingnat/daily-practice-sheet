@@ -4,10 +4,10 @@ import { GradeLevel, RandomSource } from '../types';
 import {
     COLOR_BLACK,
     COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
 import { pickRandomWithRareZero } from './problem-numbers';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
 
 export interface SubtractionProblem {
     topNumber: number;
@@ -81,12 +81,8 @@ export function createSubtractionExercise(
         const width = quadrantContext.width;
 
         // Title Text Rendering (Appends Grade Tag)
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.subtraction, messages.levelTags.subtraction(gradeLevel)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.subtraction, messages.levelTags.subtraction(gradeLevel)));
 
         // Arrange math columns spaced evenly across available width layout space
         const totalProblems = problems.length;

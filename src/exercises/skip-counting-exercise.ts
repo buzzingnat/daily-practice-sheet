@@ -4,10 +4,10 @@ import { GradeLevel, RandomSource } from '../types';
 import {
     COLOR_BLACK,
     COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
 import { pickRandomWithRareZero } from './problem-numbers';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
 
 export interface SkipCountingRow {
     // All six numbers, as the answer key shows them
@@ -149,12 +149,8 @@ export function createSkipCountingExercise(
         const context = quadrantContext.context;
 
         // Title text, with the level tag appended
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.skipCounting, messages.levelTags.skipCounting(gradeLevel)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.skipCounting, messages.levelTags.skipCounting(gradeLevel)));
 
         rows.forEach((row, rowIndex) => {
             const cellTop = FIRST_ROW_TOP + rowIndex * ROW_SPACING;

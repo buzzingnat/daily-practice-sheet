@@ -7,14 +7,14 @@ import {
     CURSIVE_BOLD_FONT,
     CURSIVE_DASHED_FONT,
     CURSIVE_REGULAR_FONT,
-    EMOJI_FONT,
-    EXERCISE_TITLE_FONT
+    EMOJI_FONT
 } from '../../constants';
 import { areCursiveFontsLoaded, measureFontMetrics, measureLetterInk } from './cursive-fonts';
 import { CursiveLayoutName } from '../../types';
 import { findCursiveEmoji } from './cursive-emoji';
 import { convertToGrayscale } from './emoji-grayscale';
 import { CursiveLayout, EmojiPlacement, PracticeRow, SIZING_LETTER, planCursiveLayout } from './cursive-layout';
+import { drawExerciseTitle } from '../../worksheet/exercise-title';
 
 const GUIDE_LINE_WIDTH = 0.75;
 const MIDLINE_DASH = [3, 2];
@@ -124,11 +124,7 @@ export function createCursiveExercise(letter: string, layoutName: CursiveLayoutN
             );
 
             // Header title
-            context.fillStyle = COLOR_BLACK;
-            context.font = EXERCISE_TITLE_FONT;
-            context.textBaseline = 'top';
-            context.textAlign = 'left';
-            context.fillText(getMessages().exerciseTitles.cursive, 15, 12);
+            drawExerciseTitle(context, getMessages().exerciseTitles.cursive);
 
             // Left: the large model
             context.fillStyle = COLOR_BLACK;

@@ -12,9 +12,10 @@ import { QuadrantExercise, QuadrantContext } from '../../worksheet/worksheet-lay
 import { getMessages } from '../../text/messages';
 import { CHOICE_FONT_SIZE, drawAnswerChoices, measureChoiceText, pickAnswerChoices } from './answer-choices';
 import { drawAnswerLine } from './answer-line';
-import { COLOR_BLACK, COLOR_MEDIUM_GREY, EXERCISE_TITLE_FONT } from '../../constants';
+import { COLOR_BLACK, COLOR_MEDIUM_GREY } from '../../constants';
 import { traceAsiaSideRegion, traceEuropeSideRegion, traceUralBoundary } from './europe-asia-boundary';
 import { RandomSource } from '../../types';
+import { drawExerciseTitle } from '../../worksheet/exercise-title';
 
 export const CONTINENTS = [
     'Africa',
@@ -321,11 +322,7 @@ export function createGeographyExercise(
         const { context, width, height } = quadrantContext;
 
         // Title text, placed where every other module puts theirs
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
-        context.fillText(getMessages().exerciseTitles.continents, 15, 12);
+        drawExerciseTitle(context, getMessages().exerciseTitles.continents);
 
         // The map takes the middle; the answer choices and the answer line take the bottom
         const mapLeft = 15;
