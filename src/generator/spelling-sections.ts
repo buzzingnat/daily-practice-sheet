@@ -9,9 +9,9 @@ const MINIMUM_SECTIONS_FOR_CHECK = 5;
 
 /**
  * Lays out one set's spelling in the order it prints: the whole list to meet the words, then
- * tracing with definitions and copying by turns, then a check to see what stuck. The middle
- * words come from passes through the shuffled list, so none is skipped and none is a favorite,
- * and no word appears twice in one section.
+ * tracing with definitions and copying by turns, then a check to see what stuck. Each practice
+ * section takes the words its own kind has used least, then those practiced least overall, then
+ * those that have waited longest. So no word is copied twice until every word has been copied once.
  */
 export function planSpellingSections(
     words: readonly SpellingWord[],
@@ -22,23 +22,21 @@ export function planSpellingSections(
         throw new Error('Spelling needs at least one word.');
     }
 
-    let waiting: SpellingWord[] = [];
-    const takeWords = (wanted: number): SpellingWord[] => {
-        const taken: SpellingWord[] = [];
-        const wordsToTake = Math.min(wanted, words.length);
-        while (taken.length < wordsToTake) {
-            const nextIndex = waiting.findIndex((word) => !taken.includes(word));
-            const next = waiting[nextIndex];
-            if (next) {
-                waiting.splice(nextIndex, 1);
-                taken.push(next);
-            } else {
-                const freshPass = [...words];
-                shuffleInPlace(freshPass, random);
-                waiting = [...waiting, ...freshPass];
-            }
-        }
-        return taken;
+    const histories = words.map((word) => ({ word, uses: { definitions: 0, copy: 0 }, lastSection: 0 }));
+    const takeWords = (kind: 'definitions' | 'copy', wanted: number, sectionIndex: number): SpellingWord[] => {
+        // Shuffle first; the sort is stable, so whatever ties remain are settled by chance
+        const candidates = [...histories];
+        shuffleInPlace(candidates, random);
+        candidates.sort((first, second) => {
+            return first.uses[kind] - second.uses[kind]
+                || (first.uses.definitions + first.uses.copy) - (second.uses.definitions + second.uses.copy)
+                || first.lastSection - second.lastSection;
+        });
+        return candidates.slice(0, wanted).map((history) => {
+            history.uses[kind] = history.uses[kind] + 1;
+            history.lastSection = sectionIndex;
+            return history.word;
+        });
     };
 
     const hasCheck = sectionCount >= MINIMUM_SECTIONS_FOR_CHECK;
@@ -48,9 +46,9 @@ export function planSpellingSections(
         } else if (hasCheck && sectionIndex === sectionCount - 1) {
             return { kind: 'check', words };
         } else if (sectionIndex % 2 === 1) {
-            return { kind: 'definitions', words: takeWords(DEFINITION_WORDS_PER_SECTION) };
+            return { kind: 'definitions', words: takeWords('definitions', DEFINITION_WORDS_PER_SECTION, sectionIndex) };
         } else {
-            return { kind: 'copy', words: takeWords(COPY_WORDS_PER_SECTION) };
+            return { kind: 'copy', words: takeWords('copy', COPY_WORDS_PER_SECTION, sectionIndex) };
         }
     });
 }
