@@ -512,3 +512,15 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
     * Papua New Guinea loses about 3% off its northern tip.
     * Unchecked on paper.
     * The choices use `Math.random`, not the batch's own random source, as the arithmetic exercises do.
+
+### 2026-12-26 - Answers on the back of each sheet (Claude, with the human)
+* **Status:** Done on branch `alternating-answer-pages`, committed, not merged. The quick suite (272), the full suite (306), both type checks and the build pass.
+* **Accomplished:**
+    * A Key menu beside Make offers "At the end" (the default, the old order) and "On the back" (questions 1, answers 1, questions 2, answers 2). The choice is remembered under `daily-practice-sheet.v1.answer-placement`.
+    * `worksheet/page-order.ts` decides the order; `buildAndDownloadWorksheetBatch` draws both orders in one loop.
+    * "On the back" shows a reminder to flip on the long edge, which keeps each half's answers behind it after cutting.
+    * On phones the view toggle and Make give up some padding so the bar's three controls share a row.
+    * Checked in the browser with 1 and 5 half-pages in both orders. From the same random seed, the "At the end" PDFs match those from `main` byte for byte, apart from the creation date and file id.
+    * The human ran the tests and checked the printing.
+    * A second agent reviewed the change and found no functional defects. Its small findings were applied: a dead CSS rule removed, the menu's text raised to 16px so iPhones do not zoom, and the flip reminder tied to the menu for screen readers.
+* **Decisions:** the human chose the menu over a two-button toggle or two Make buttons, the label "Key" over the longer "Answers", and question pages alone (no blank backs) when nothing chosen has an answer.

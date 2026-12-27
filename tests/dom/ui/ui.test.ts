@@ -17,12 +17,13 @@ const baseState: SummaryBarState = {
     maximumTopicCount: 6,
     halfPageCount: 2,
     viewMode: 'normal',
+    answerPlacement: 'on-the-back',
     fullSummary: 'Addition: double digit.',
     shortSummary: 'Add: 2-dig'
 };
 
 describe('createSummaryBar words', () => {
-    const handlers = { onViewModeChange: vi.fn(), onHalfPageCountChange: vi.fn(), onMake: vi.fn() };
+    const handlers = { onViewModeChange: vi.fn(), onHalfPageCountChange: vi.fn(), onAnswerPlacementChange: vi.fn(), onMake: vi.fn() };
 
     test('writes no English of its own, in either view', () => {
         setMessages(createMarkerCatalog());

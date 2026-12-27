@@ -1,4 +1,5 @@
 import {
+    AnswerPlacement,
     CursiveLayoutName,
     GradeLevel,
     KanaRow,
@@ -103,6 +104,11 @@ export interface MessageCatalog {
             showLess: string;
             showFullSummary: string;
             make: string;
+            // Names the choice of where the answer pages go, and stands beside it
+            answers: string;
+            answerPlacements: Record<AnswerPlacement, string>;
+            // Shown only for answers on the back; the other flip puts them behind the wrong half
+            flipReminder: string;
             // The count line: topics chosen of the most allowed, and the pages they fill
             topicsAndPages(topicCount: number, maximumTopicCount: number, pageCount: number): string;
         };

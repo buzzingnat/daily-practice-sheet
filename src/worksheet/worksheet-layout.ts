@@ -3,8 +3,10 @@ import { PDF_FONT, COLOR_BLACK, COLOR_MEDIUM_GREY, COLOR_PDF_CROSSHAIR, COLOR_PD
 import { drawHalfPageDecorations } from './decorations';
 import { getHalfPageIdentifier } from './half-page-identifier';
 import { drawMascotBand, pickMascotAndCheer } from './mascots';
+import { orderPages } from './page-order';
 import { getMessages } from '../text/messages';
 import { registerPdfFonts } from './sans-serif-fonts';
+import { AnswerPlacement } from '../types';
 
 const PAGE_WIDTH = 612;
 const MARGIN_X = 40;
@@ -321,41 +323,32 @@ export async function buildCompositeWorksheet(
 }
 
 /**
- * Consumes the randomized matrix batch, generates all multi-topic sheets,
+ * Consumes the randomized matrix batch, generates all multi-topic sheets and their answer key,
  * and triggers a physical PDF file download directly to the user's machine.
  */
 export async function buildAndDownloadWorksheetBatch(
-    workbookBatch: HalfPageLayout[][]
+    workbookBatch: HalfPageLayout[][],
+    answerPlacement: AnswerPlacement
 ): Promise<void> {
     const documentInstance = createWorksheetDocument();
 
-    let sheetIndex = 0;
-    while (sheetIndex < workbookBatch.length) {
-        // Append a new page dynamically for every iteration after the initial layer
-        if (sheetIndex > 0) {
+    // The key is built from the very same exercises as the worksheets, wherever its pages land
+    const pages = orderPages(workbookBatch.length, batchHasAnswers(workbookBatch), answerPlacement);
+    for (const [pageIndex, page] of pages.entries()) {
+        // A new document arrives with its first page already in hand
+        if (pageIndex > 0) {
             documentInstance.addPage();
         }
-
-        const currentSheetHalfPages = workbookBatch[sheetIndex];
 
         // A sheet holds two half-pages, or one when the count is odd. Anything else is a bug, not a page.
-        const topHalfLayout = currentSheetHalfPages ? currentSheetHalfPages[0] : undefined;
-        const bottomHalfLayout = currentSheetHalfPages ? currentSheetHalfPages[1] : undefined;
-        const halfPageTotal = currentSheetHalfPages ? currentSheetHalfPages.length : 0;
-        if (!topHalfLayout || halfPageTotal > 2) {
-            throw new Error(`Sheet ${sheetIndex + 1} holds ${halfPageTotal} half-pages; expected one or two.`);
+        const sheetHalfPages = workbookBatch[page.sheetIndex] ?? [];
+        const [topHalfLayout, bottomHalfLayout] = sheetHalfPages;
+        if (!topHalfLayout || sheetHalfPages.length > 2) {
+            throw new Error(`Sheet ${page.sheetIndex + 1} holds ${sheetHalfPages.length} half-pages; expected one or two.`);
         }
-        await renderSingleWorksheetPage(documentInstance, topHalfLayout, bottomHalfLayout, sheetIndex * 2);
-
-        sheetIndex = sheetIndex + 1;
-    }
-
-    // The key follows the worksheets, page for page, built from the very same exercises
-    if (batchHasAnswers(workbookBatch)) {
-        for (const [keyIndex, sheetHalfPages] of workbookBatch.entries()) {
-            documentInstance.addPage();
-            await renderSingleWorksheetPage(documentInstance, sheetHalfPages[0] as HalfPageLayout, sheetHalfPages[1], keyIndex * 2, true);
-        }
+        await renderSingleWorksheetPage(
+            documentInstance, topHalfLayout, bottomHalfLayout, page.sheetIndex * 2, page.showAnswers
+        );
     }
 
     // Trigger local client file download save execution

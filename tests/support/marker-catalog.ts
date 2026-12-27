@@ -78,6 +78,9 @@ export function createMarkerCatalog(): MessageCatalog {
                 showLess: 'bar:showLess',
                 showFullSummary: 'bar:showFullSummary',
                 make: 'bar:make',
+                answers: 'bar:answers',
+                answerPlacements: { 'at-the-end': 'bar:atTheEnd', 'on-the-back': 'bar:onTheBack' },
+                flipReminder: 'bar:flipReminder',
                 topicsAndPages: (topicCount, maximumTopicCount, pageCount) => `bar:count:${topicCount}:${maximumTopicCount}:${pageCount}`
             },
             settings: {

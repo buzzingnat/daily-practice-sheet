@@ -424,7 +424,9 @@ button:disabled {
 
 .summary-bar.collapsed .summary-stepper,
 .summary-bar.collapsed .summary-text-row,
-.summary-bar.collapsed .view-toggle {
+.summary-bar.collapsed .view-toggle,
+.summary-bar.collapsed .answer-placement,
+.summary-bar.collapsed .flip-reminder {
     display: none;
 }
 
@@ -503,6 +505,32 @@ button:disabled {
     color: var(--light-text);
 }
 
+/* Pushed right, to sit with Make rather than with the card sizes */
+.answer-placement {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-size: .9em;
+}
+
+/* Full size, since an iPhone zooms the whole page at the touch of any smaller control */
+.answer-placement select {
+    padding: 4px;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--dark-text);
+    background: var(--light-text);
+    border: 1px solid var(--mid-tone);
+    border-radius: 6px;
+}
+
+.flip-reminder {
+    margin: 0;
+    font-size: .85em;
+    text-align: right;
+}
+
 .make-button {
     min-height: 2.25em;
     padding: 4px 24px;
@@ -514,6 +542,17 @@ button:disabled {
 
 .make-button:hover:not(:disabled) {
     background: var(--dark-text);
+}
+
+/* Three controls share one row on a phone, so the buttons give up a little padding */
+@media (max-width: 400px) {
+    .view-toggle-button {
+        padding: 4px 7px;
+    }
+
+    .summary-button-row .make-button {
+        padding: 4px 14px;
+    }
 }
 
 #test-sheet-generator-btn {
