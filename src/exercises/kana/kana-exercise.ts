@@ -44,12 +44,13 @@ const CHART_ORDERS: Record<KanaScript, readonly string[]> = {
 // so the same scissors serve both.
 // A chart reads as Japanese columns do, right to left: vowels first at the far right, 'n' alone at the left.
 // Each sprite takes in the character with its arrows, and stops short of the grey letters printed beneath.
-const FIRST_SPRITE_LEFT = 1649;
-const FIRST_SPRITE_TOP = 122;
-const SPRITE_COLUMN_SPACING = 160;
-const SPRITE_ROW_SPACING = 200;
-const SPRITE_WIDTH = 146;
-const SPRITE_HEIGHT = 142;
+// The charts are large enough that the PDF never has to stretch a sprite, which is what blurs thin arrows.
+const FIRST_SPRITE_LEFT = 3298;
+const FIRST_SPRITE_TOP = 244;
+const SPRITE_COLUMN_SPACING = 320;
+const SPRITE_ROW_SPACING = 400;
+const SPRITE_WIDTH = 292;
+const SPRITE_HEIGHT = 284;
 const CHART_ROW_COUNT = 5;
 
 const GUIDE_SCALE = Math.min(

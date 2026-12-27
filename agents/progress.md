@@ -549,3 +549,13 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
 * **Open Issues:**
     * Unchecked on paper.
     * Neither script has marked or combined sounds (ga, pa, kya) or the long vowel mark.
+
+### 2026-12-26 - Sharper kana guide characters (Claude, with the human)
+* **Status:** Done on branch `hiragana-stroke-order-table`, committed, not merged. The quick suite (273), the full suite (307), both type checks and the build pass.
+* **Accomplished:**
+    * The human saw blurry numbers and arrows in the PDFs. Each character was cropped at 142 pixels tall and stretched to 279.
+    * Both charts were redrawn from their SVG originals at 3840 x 2320, twice the old size, and the crop measurements in `kana-exercise.ts` doubled to match. Nothing is stretched now, and characters keep their size and place on the sheet. The corrections to the katakana "me" and "wo" are kept.
+    * All 92 crops were measured and none cuts into its character, arrows or numbers. All were viewed through the real exercise, and an enlarged PDF page was compared with one from before.
+* **Decisions:** the human chose larger charts over also drawing kana at twice the detail in the PDF, which can follow if paper asks for it. The two images now total about 1.3 MB, up from about 0.6 MB.
+* **Open Issues:**
+    * Unchecked on paper.
