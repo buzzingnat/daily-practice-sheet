@@ -12,7 +12,7 @@ const SEEDS_PER_SELECTION = 30;
 
 // Two ways round the topic list, so a topic meets its far neighbors as well as its near ones. A stride
 // sharing a factor with the topic count would revisit a topic inside one window; the guard below says so.
-const NEIGHBOR_STRIDES: readonly number[] = [1, 5];
+const NEIGHBOR_STRIDES: readonly number[] = [1, 7];
 
 /**
  * Every size a person can choose, from one topic to the page's maximum, with every topic at every size.

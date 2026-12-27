@@ -3,6 +3,10 @@ import { shuffleInPlace } from './shuffled-deck';
 
 const QUADRANTS_PER_HALF_PAGE = 4;
 
+// Spelling takes one seat on every half-page, no more and no less: its list only sticks with steady
+// repetition, and its sections print in an order that a missed half-page would stretch out
+const EVERY_HALF_PAGE_TOPIC: TopicKey = 'spelling';
+
 interface TopicHistory {
     useCount: number;
     lastUsedHalfPage: number;
@@ -54,7 +58,7 @@ function readHistory(history: Map<TopicKey, TopicHistory>, topic: TopicKey): Top
 }
 
 /**
- * Chooses four topics for one half-page. Each pick goes to the topic with
+ * Chooses the topics for one half-page's free quadrants. Each pick goes to the topic with
  * the fewest appearances so far, then to the one that has waited longest,
  * then to chance. A topic is not picked twice in a half while any selected
  * topic remains unpicked, so repeats happen only when fewer than four topics
@@ -64,11 +68,12 @@ function pickTopicsForHalfPage(
     selectedTopics: readonly TopicKey[],
     history: Map<TopicKey, TopicHistory>,
     halfPageIndex: number,
+    pickCount: number,
     random: RandomSource
 ): TopicKey[] {
     const picks: TopicKey[] = [];
 
-    while (picks.length < QUADRANTS_PER_HALF_PAGE) {
+    while (picks.length < pickCount) {
         const unpickedTopics = selectedTopics.filter((topic) => !picks.includes(topic));
         const candidates = unpickedTopics.length > 0 ? unpickedTopics : [...selectedTopics];
 
@@ -147,7 +152,9 @@ function arrangeInQuadrants(
  * Plans which topic fills each quadrant of each half-page, in reading order.
  * With four or more topics selected, no half-page repeats a topic. With
  * fewer, repeats are spread as evenly as the arithmetic allows. Across the
- * run, no topic gets more than one appearance ahead of any other.
+ * run, no topic gets more than one appearance ahead of any other. Spelling
+ * stands outside that count: beside other topics it sits once on every
+ * half-page, and the others share what is left.
  */
 export function planHalfPages(
     selectedTopics: readonly TopicKey[],
@@ -169,10 +176,19 @@ export function planHalfPages(
         history.set(topic, { useCount: 0, lastUsedHalfPage: -1 });
     });
 
+    const seatedTopics = selectedTopics.length > 1 && selectedTopics.includes(EVERY_HALF_PAGE_TOPIC)
+        ? [EVERY_HALF_PAGE_TOPIC]
+        : [];
+    const sharingTopics = selectedTopics.filter((topic) => !seatedTopics.includes(topic));
+    const pickCount = QUADRANTS_PER_HALF_PAGE - seatedTopics.length;
+
     const plans: QuadrantTopics[] = [];
     let halfPageIndex = 0;
     while (halfPageIndex < halfPageCount) {
-        const picks = pickTopicsForHalfPage(selectedTopics, history, halfPageIndex, random);
+        const picks = [
+            ...seatedTopics,
+            ...pickTopicsForHalfPage(sharingTopics, history, halfPageIndex, pickCount, random)
+        ];
         const previousHalfPage = plans[halfPageIndex - 1];
         plans.push(arrangeInQuadrants(picks, previousHalfPage, random));
         halfPageIndex = halfPageIndex + 1;

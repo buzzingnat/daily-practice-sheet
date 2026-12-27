@@ -10,6 +10,7 @@ import { createMultiplicationExercise } from './exercises/multiplication-exercis
 import { createFractionsExercise } from './exercises/fractions-exercise';
 import { createKanaExercise } from './exercises/kana/kana-exercise';
 import { createCursiveExercise } from './exercises/cursive/cursive-exercise';
+import { createSpellingExercise } from './exercises/cursive/spelling-exercise';
 import { loadCursiveFonts } from './exercises/cursive/cursive-fonts';
 import { QuadrantExercise, EXERCISE_WIDTH, EXERCISE_HEIGHT, buildAndDownloadWorksheetBatch } from './worksheet/worksheet-layout';
 import { preloadMascotImages } from './worksheet/mascots';
@@ -59,6 +60,7 @@ const localState: Record<TopicKey, number>= {
     katakana: 0,
     chineseCharacters: 0,
     cursiveLetters: 0,
+    spelling: 0,
     continents: 0,
     countries: 0,
 };
@@ -175,6 +177,8 @@ function createExerciseFromSpecification(specification: ExampleSpecification): Q
         return createChineseCharacterExercise(specification.card);
     } else if (specification.type === 'cursive') {
         return createCursiveExercise(specification.letter, specification.layout);
+    } else if (specification.type === 'spelling') {
+        return createSpellingExercise(specification.section);
     } else if (specification.type === 'geography') {
         return createGeographyExercise(specification.continent);
     } else if (specification.type === 'regionCountry') {

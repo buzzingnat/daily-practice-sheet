@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { createDefaultSelections, resolveTopicSettings } from '../../../../src/settings/topic-settings';
 import { CONFIGURABLE_TOPICS, ConfigurableTopic, GradeLevel } from '../../../../src/types';
+import { MAXIMUM_SPELLING_WORDS } from '../../../../src/settings/spelling-list';
 import { GRADE_LEVELS, LEVEL_TOPICS, LevelTopics, selectionsWith } from '../../../support/panel-selections';
 
 describe('resolveTopicSettings', () => {
@@ -16,6 +17,8 @@ describe('resolveTopicSettings', () => {
             katakana: { rows: ['vowels'] },
             chineseCharacters: { group: 'numbers', scope: 'up-to' },
             cursiveLetters: { groups: ['s-m-a-t'], layout: 'one-large-line' },
+            // The sample list, all of it usable: a bad line in it would go unmentioned
+            spelling: { words: Array.from({ length: MAXIMUM_SPELLING_WORDS }, () => ({ word: expect.any(String), definition: expect.stringMatching(/./) })) },
             countries: { regions: ['Africa'] }
         });
     });
@@ -105,6 +108,10 @@ describe('resolveTopicSettings', () => {
                 if (!(error instanceof Error) || !error.message.includes(topic)) {
                     offenders.push(`${topic} with an empty selection threw the wrong error`);
                 }
+            }
+            // Any text is a fair answer to a text panel; there are no strays
+            if (topic === 'spelling') {
+                return;
             }
             try {
                 resolveTopicSettings(selectionsWith({ [topic]: ['bb', 'Scythia'] }));

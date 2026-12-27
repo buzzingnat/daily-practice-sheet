@@ -9,6 +9,7 @@ import {
     KanaScript,
     MultiplicationSettings,
     PopulatedRegion,
+    SpellingSection,
     TopicKey,
     TopicSettings,
     TOPIC_KEYS
@@ -25,6 +26,7 @@ export type ExampleSpecification =
     | { type: 'kana'; script: KanaScript; character: string; pronunciation: string }
     | { type: 'chineseCharacter'; card: ChineseCharacterCard }
     | { type: 'cursive'; letter: string; layout: CursiveLayoutName }
+    | { type: 'spelling'; section: SpellingSection }
     | { type: 'geography'; continent: Continent }
     | { type: 'regionCountry'; region: PopulatedRegion; targetIdentifier: string }
     | { type: 'placeholder'; title: string }
@@ -99,6 +101,9 @@ function buildTopicExamples(topic: TopicKey, settings: TopicSettings): ExampleSp
     } else if (topic === 'cursiveLetters') {
         const card = listCursiveCards(settings.cursiveLetters.groups)[0];
         return card ? [{ type: 'cursive', letter: card.letter, layout: settings.cursiveLetters.layout }] : [];
+    } else if (topic === 'spelling') {
+        // The section with definitions, since it shows the most of what was typed
+        return [{ type: 'spelling', section: { kind: 'definitions', words: settings.spelling.words.slice(0, 4) } }];
     } else if (topic === 'continents') {
         return [{ type: 'geography', continent: EXAMPLE_CONTINENT }];
     } else if (topic === 'countries') {

@@ -331,6 +331,35 @@ button:disabled {
     font-weight: bold;
 }
 
+.settings-hint {
+    margin: 0 0 6px;
+}
+
+/* Sixteen pixels or more, or an iPhone zooms the page to meet the text */
+.settings-text {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    border: 1px solid var(--mid-tone);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+}
+
+.settings-text:focus-visible {
+    outline: 2px solid var(--focus-ring);
+}
+
+.settings-problems {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--alert-color);
+    overflow-wrap: anywhere;
+}
+
 .settings-panel .segment input {
     position: absolute;
     opacity: 0;

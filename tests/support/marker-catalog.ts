@@ -111,6 +111,18 @@ export function createMarkerCatalog(): MessageCatalog {
                 },
                 chineseGroups: markOptions('chineseCharacters', CHINESE_GROUPS),
                 chineseScopes: markOptions('chineseScope', CHINESE_SCOPES),
+                spelling: {
+                    hint: 'ui:spelling:hint',
+                    wordCount: (count, maximum) => `ui:spelling:count:${count}:${maximum}`,
+                    sampleList: 'marker: spelling:definition',
+                    summary: (count) => `ui:spelling:summary:${count}`,
+                    unusableLine: (text) => `ui:spelling:unusable:${text}`,
+                    longWord: (word, maximumLetters) => `ui:spelling:longWord:${word}:${maximumLetters}`,
+                    repeatedWord: (word) => `ui:spelling:repeated:${word}`,
+                    tooManyWords: (word, maximumWords) => `ui:spelling:tooMany:${word}:${maximumWords}`,
+                    longDefinition: (word, wordCount, maximumWords) => `ui:spelling:longDefinition:${word}:${wordCount}:${maximumWords}`,
+                    longDefinitionWords: (word) => `ui:spelling:longDefinitionWords:${word}`
+                },
                 cursiveLayouts: markOptions('cursiveLayout', CURSIVE_LAYOUT_NAMES),
                 regions: markOptions('countries', POPULATED_REGIONS)
             }

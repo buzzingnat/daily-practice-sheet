@@ -36,6 +36,7 @@ export const english: MessageCatalog = {
         katakana: { name: 'Katakana', shortName: 'Kata' },
         chineseCharacters: { name: 'Chinese characters', shortName: 'Chinese' },
         cursiveLetters: { name: 'Cursive letters', shortName: 'Cur' },
+        spelling: { name: 'Spelling', shortName: 'Spell' },
         continents: { name: 'Continents', shortName: 'Cont' },
         countries: { name: 'Countries', shortName: 'Ctry' }
     },
@@ -53,7 +54,11 @@ export const english: MessageCatalog = {
         cursive: 'CURSIVE',
         continents: 'NAME THIS CONTINENT',
         countries: 'NAME THIS COUNTRY',
-        chineseCharacters: 'CHINESE CHARACTERS'
+        chineseCharacters: 'CHINESE CHARACTERS',
+        spellingList: 'SPELLING WORDS',
+        spellingDefinitions: 'TRACE THE WORDS',
+        spellingCopy: 'TRACE, THEN COPY',
+        spellingCheck: 'SPELLING CHECK'
     },
     levelTags: {
         addition: (level) => DIGIT_TAGS[level],
@@ -149,6 +154,7 @@ export const english: MessageCatalog = {
                 chineseScope: { heading: 'Chinese characters: which groups', summaryNoun: '' },
                 cursiveLetters: { heading: 'Cursive letters: sets', summaryNoun: 'sets' },
                 cursiveLayout: { heading: 'Cursive letters: practice lines', summaryNoun: '' },
+                spelling: { heading: 'Spelling words', summaryNoun: '' },
                 countries: { heading: 'Countries: regions', summaryNoun: 'regions' }
             },
             additionLevels: {
@@ -222,6 +228,31 @@ export const english: MessageCatalog = {
             chineseScopes: {
                 'up-to': { label: 'This group and earlier', shortLabel: 'And earlier' },
                 'only': { label: 'Only this group', shortLabel: 'Only' }
+            },
+            spelling: {
+                hint: 'One word per line. Add a short definition after a colon, like "friend: a person you like".',
+                wordCount: (count, maximum) => (count === 0 ? 'No words yet, so sample words will print.' : `${count} of ${maximum} words`),
+                sampleList: [
+                    'friend: a person you like and enjoy spending time with',
+                    'because: for the reason that',
+                    'people: more than one person',
+                    'thought: an idea in your mind',
+                    'again: one more time',
+                    'school: a place where people go to learn',
+                    'every: each one, with none left out',
+                    'beautiful: lovely to see or hear',
+                    'answer: what you say back to a question',
+                    'enough: as much as you need'
+                ].join('\n'),
+                summary: (count) => (count === 0 ? 'sample words' : `${count} ${count === 1 ? 'word' : 'words'}`),
+                unusableLine: (text) => `"${text}" was left out. Use one word per line, letters a to z only, with a colon before the definition.`,
+                longWord: (word, maximumLetters) => `"${word}" was left out. Words can have up to ${maximumLetters} letters.`,
+                repeatedWord: (word) => `"${word}" is listed twice, so the second one was left out.`,
+                tooManyWords: (word, maximumWords) => `"${word}" was left out. A list can have up to ${maximumWords} words.`,
+                longDefinition: (word, wordCount, maximumWords) => {
+                    return `The definition of "${word}" has ${wordCount} words and may be cut off. Aim for ${maximumWords} or fewer.`;
+                },
+                longDefinitionWords: (word) => `The definition of "${word}" is long and may be cut off. Try shorter words.`
             },
             cursiveLayouts: {
                 'one-large-line': { label: 'One large line', shortLabel: '1 line' },

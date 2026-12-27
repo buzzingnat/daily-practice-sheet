@@ -65,6 +65,15 @@ The Key menu beside the Make button chooses where the answer pages go:
 
 Tracing topics (hiragana, katakana, Chinese characters, cursive) have no answers. When nothing else is chosen, the PDF holds question pages only, whichever is picked.
 
+## Spelling words
+Type up to ten words in the box on the Spelling card, one per line, each with an optional definition after a colon:
+
+`friend: a person you like and enjoy spending time with`
+
+Words use the letters a to z and can have up to 12 letters. Definitions print on two lines, so ten words or fewer is best; the box says which ones may be cut off. A word without a definition gets a line to write one on. The list is saved in the browser until it is changed.
+
+Spelling takes one space on every half-page. Print a set at once and use it in order, at any pace: the whole list to trace comes first, then a few words at a time, and in sets of five or more half-pages a blank spelling check comes last. An adult reads the words aloud from the answer key.
+
 ## Kana stroke-order images and credits
 The guide characters are cropped from two tables on Wikimedia Commons, both used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/):
 * **Hiragana:** `public/img/hiragana-stroke-order.png`, from [Table hiragana.svg](https://commons.wikimedia.org/wiki/File:Table_hiragana.svg) (February 2007), by User:Pmx, based on "Table hiragana.jpg" by Karine Widmer of [escale-japon.com](http://www.escale-japon.com).

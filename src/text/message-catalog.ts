@@ -42,6 +42,10 @@ export interface MessageCatalog {
         continents: string;
         countries: string;
         chineseCharacters: string;
+        spellingList: string;
+        spellingDefinitions: string;
+        spellingCopy: string;
+        spellingCheck: string;
     };
     // The tag after a title that says how hard the problems are. Functions, so a language may order its words as it likes.
     levelTags: {
@@ -139,6 +143,21 @@ export interface MessageCatalog {
             kanaRows: Record<KanaScript, Record<KanaRow, OptionWords>>;
             chineseGroups: Record<ChineseGroup, OptionWords>;
             chineseScopes: Record<ChineseScope, OptionWords>;
+            spelling: {
+                hint: string;
+                // The running count under the text box
+                wordCount(count: number, maximum: number): string;
+                // Printed until the person types words of their own, in the same form they would type them
+                sampleList: string;
+                // The list in a few words, for the card and the summary bar; zero means the sample prints
+                summary(count: number): string;
+                unusableLine(text: string): string;
+                longWord(word: string, maximumLetters: number): string;
+                repeatedWord(word: string): string;
+                tooManyWords(word: string, maximumWords: number): string;
+                longDefinition(word: string, wordCount: number, maximumWords: number): string;
+                longDefinitionWords(word: string): string;
+            };
             cursiveLayouts: Record<CursiveLayoutName, OptionWords>;
             regions: Record<PopulatedRegion, OptionWords>;
         };
