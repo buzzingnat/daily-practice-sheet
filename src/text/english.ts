@@ -33,6 +33,7 @@ export const english: MessageCatalog = {
         setTime: { name: 'Setting time', shortName: 'Set' },
         tellTime: { name: 'Telling time', shortName: 'Tell' },
         hiragana: { name: 'Hiragana', shortName: 'Hira' },
+        katakana: { name: 'Katakana', shortName: 'Kata' },
         chineseCharacters: { name: 'Chinese characters', shortName: 'Chinese' },
         cursiveLetters: { name: 'Cursive letters', shortName: 'Cur' },
         continents: { name: 'Continents', shortName: 'Cont' },
@@ -48,6 +49,7 @@ export const english: MessageCatalog = {
         settingTime: 'SETTING TIME',
         tellingTime: 'TELLING TIME',
         hiragana: 'HIRAGANA PRACTICE',
+        katakana: 'KATAKANA PRACTICE',
         cursive: 'CURSIVE',
         continents: 'NAME THIS CONTINENT',
         countries: 'NAME THIS COUNTRY',
@@ -91,7 +93,10 @@ export const english: MessageCatalog = {
             creditAfterLink: ' (CC0)',
             hiraganaCreditImage: 'Hiragana stroke order',
             hiraganaCreditAuthors: ' by Pmx, after Karine Widmer, ',
-            hiraganaCreditLicense: 'CC BY-SA 3.0'
+            hiraganaCreditLicense: 'CC BY-SA 3.0',
+            katakanaCreditImage: 'Katakana stroke order',
+            katakanaCreditAuthor: ' by Paganetz, ',
+            katakanaCreditLicense: 'CC BY-SA 3.0'
         },
         summary: {
             nothingChosen: 'Nothing chosen yet. Add a topic below.',
@@ -139,6 +144,7 @@ export const english: MessageCatalog = {
                 division: { heading: 'Division', summaryNoun: '' },
                 skipCounting: { heading: 'Skip counting', summaryNoun: '' },
                 hiragana: { heading: 'Hiragana rows', summaryNoun: 'rows' },
+                katakana: { heading: 'Katakana rows', summaryNoun: 'rows' },
                 chineseCharacters: { heading: 'Chinese characters: group', summaryNoun: '' },
                 chineseScope: { heading: 'Chinese characters: which groups', summaryNoun: '' },
                 cursiveLetters: { heading: 'Cursive letters: sets', summaryNoun: 'sets' },
@@ -177,16 +183,30 @@ export const english: MessageCatalog = {
                 zeroNeedsCompanion: 'Zero cannot be the only number chosen. Choose at least one other number first.'
             },
             kanaRows: {
-                vowels: { label: 'あ vowels', shortLabel: 'あ' },
-                k: { label: 'か k', shortLabel: 'か' },
-                s: { label: 'さ s', shortLabel: 'さ' },
-                t: { label: 'た t', shortLabel: 'た' },
-                n: { label: 'な n', shortLabel: 'な' },
-                h: { label: 'は h', shortLabel: 'は' },
-                m: { label: 'ま m', shortLabel: 'ま' },
-                y: { label: 'や y', shortLabel: 'や' },
-                r: { label: 'ら r', shortLabel: 'ら' },
-                wn: { label: 'わ w + n', shortLabel: 'わ' }
+                hiragana: {
+                    vowels: { label: 'あ vowels', shortLabel: 'あ' },
+                    k: { label: 'か k', shortLabel: 'か' },
+                    s: { label: 'さ s', shortLabel: 'さ' },
+                    t: { label: 'た t', shortLabel: 'た' },
+                    n: { label: 'な n', shortLabel: 'な' },
+                    h: { label: 'は h', shortLabel: 'は' },
+                    m: { label: 'ま m', shortLabel: 'ま' },
+                    y: { label: 'や y', shortLabel: 'や' },
+                    r: { label: 'ら r', shortLabel: 'ら' },
+                    wn: { label: 'わ w + n', shortLabel: 'わ' }
+                },
+                katakana: {
+                    vowels: { label: 'ア vowels', shortLabel: 'ア' },
+                    k: { label: 'カ k', shortLabel: 'カ' },
+                    s: { label: 'サ s', shortLabel: 'サ' },
+                    t: { label: 'タ t', shortLabel: 'タ' },
+                    n: { label: 'ナ n', shortLabel: 'ナ' },
+                    h: { label: 'ハ h', shortLabel: 'ハ' },
+                    m: { label: 'マ m', shortLabel: 'マ' },
+                    y: { label: 'ヤ y', shortLabel: 'ヤ' },
+                    r: { label: 'ラ r', shortLabel: 'ラ' },
+                    wn: { label: 'ワ w + n', shortLabel: 'ワ' }
+                }
             },
             chineseGroups: {
                 numbers: { label: 'Numbers', shortLabel: 'Num' },

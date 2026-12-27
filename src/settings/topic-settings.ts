@@ -11,6 +11,7 @@ import {
     GradeLevel,
     KANA_ROWS,
     KanaRow,
+    KanaScript,
     MultiplicationSettings,
     PanelId,
     POPULATED_REGIONS,
@@ -119,9 +120,9 @@ const MULTIPLICATION_PRESETS: readonly ChoicePreset[] = [
 // The fraction levels differ by how finely the circle is cut
 const FRACTIONS_OPTIONS = gradeOptions(() => getMessages().ui.settings.fractionLevels);
 
-const KANA_ROW_OPTIONS: readonly ChoiceOption[] = KANA_ROWS.map((row) => {
-    return wordedOption(row, () => getMessages().ui.settings.kanaRows[row]);
-});
+function listKanaRowOptions(script: KanaScript): readonly ChoiceOption[] {
+    return KANA_ROWS.map((row) => wordedOption(row, () => getMessages().ui.settings.kanaRows[script][row]));
+}
 
 // The Chinese word groups in the order a class meets them; one chip each, the furthest one reached chosen
 const CHINESE_GROUP_OPTIONS: readonly ChoiceOption[] = CHINESE_GROUPS.map((group) => {
@@ -195,7 +196,11 @@ export const PANEL_SPECIFICATIONS: readonly PanelSpecification[] = [
     }),
     withPanelWords({
         id: 'hiragana', topic: 'hiragana', kind: 'multiple',
-        options: KANA_ROW_OPTIONS, defaultValues: ['vowels'], offersAll: true
+        options: listKanaRowOptions('hiragana'), defaultValues: ['vowels'], offersAll: true
+    }),
+    withPanelWords({
+        id: 'katakana', topic: 'katakana', kind: 'multiple',
+        options: listKanaRowOptions('katakana'), defaultValues: ['vowels'], offersAll: true
     }),
     withPanelWords({
         id: 'chineseCharacters', topic: 'chineseCharacters', kind: 'single',
@@ -252,6 +257,7 @@ export function createDefaultSelections(): PanelSelections {
         division: [...findPanelSpecification('division').defaultValues],
         skipCounting: [...findPanelSpecification('skipCounting').defaultValues],
         hiragana: [...findPanelSpecification('hiragana').defaultValues],
+        katakana: [...findPanelSpecification('katakana').defaultValues],
         chineseCharacters: [...findPanelSpecification('chineseCharacters').defaultValues],
         chineseScope: [...findPanelSpecification('chineseScope').defaultValues],
         cursiveLetters: [...findPanelSpecification('cursiveLetters').defaultValues],
@@ -378,6 +384,7 @@ export function resolveTopicSettings(selections: PanelSelections): TopicSettings
         division: { level: pickLevel(selections.division, 'division') },
         skipCounting: { level: pickLevel(selections.skipCounting, 'skipCounting') },
         hiragana: { rows: pickChosen(kanaRows, selections.hiragana, 'hiragana') },
+        katakana: { rows: pickChosen(kanaRows, selections.katakana, 'katakana') },
         chineseCharacters: {
             group: pickOne(CHINESE_GROUPS, selections.chineseCharacters, 'chineseCharacters'),
             scope: pickOne(CHINESE_SCOPES, selections.chineseScope, 'chineseScope')

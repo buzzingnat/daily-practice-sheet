@@ -3,6 +3,7 @@ import {
     CursiveLayoutName,
     GradeLevel,
     KanaRow,
+    KanaScript,
     MultiplicationSettings,
     PanelId,
     PopulatedRegion,
@@ -36,6 +37,7 @@ export interface MessageCatalog {
         settingTime: string;
         tellingTime: string;
         hiragana: string;
+        katakana: string;
         cursive: string;
         continents: string;
         countries: string;
@@ -72,10 +74,13 @@ export interface MessageCatalog {
             introduction: string;
             creditBeforeLink: string;
             creditAfterLink: string;
-            // The hiragana chart's credit, which its license asks for: a link, the authors, then a link to the license
+            // The kana charts' credits, which their licenses ask for: a link, who made it, then a link to the license
             hiraganaCreditImage: string;
             hiraganaCreditAuthors: string;
             hiraganaCreditLicense: string;
+            katakanaCreditImage: string;
+            katakanaCreditAuthor: string;
+            katakanaCreditLicense: string;
         };
         // How a choice is told back to the person. Functions, so a language may join and punctuate in its own way.
         summary: {
@@ -131,7 +136,7 @@ export interface MessageCatalog {
                 upToTwelve: string;
                 zeroNeedsCompanion: string;
             };
-            kanaRows: Record<KanaRow, OptionWords>;
+            kanaRows: Record<KanaScript, Record<KanaRow, OptionWords>>;
             chineseGroups: Record<ChineseGroup, OptionWords>;
             chineseScopes: Record<ChineseScope, OptionWords>;
             cursiveLayouts: Record<CursiveLayoutName, OptionWords>;

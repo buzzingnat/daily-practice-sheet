@@ -50,7 +50,10 @@ export function createMarkerCatalog(): MessageCatalog {
                 creditAfterLink: 'ui:creditAfterLink',
                 hiraganaCreditImage: 'ui:hiraganaCreditImage',
                 hiraganaCreditAuthors: 'ui:hiraganaCreditAuthors',
-                hiraganaCreditLicense: 'ui:hiraganaCreditLicense'
+                hiraganaCreditLicense: 'ui:hiraganaCreditLicense',
+                katakanaCreditImage: 'ui:katakanaCreditImage',
+                katakanaCreditAuthor: 'ui:katakanaCreditAuthor',
+                katakanaCreditLicense: 'ui:katakanaCreditLicense'
             },
             summary: {
                 nothingChosen: 'summary:nothingChosen',
@@ -102,7 +105,10 @@ export function createMarkerCatalog(): MessageCatalog {
                     upToTwelve: 'preset:upToTwelve',
                     zeroNeedsCompanion: 'ui:zeroNeedsCompanion'
                 },
-                kanaRows: markOptions('hiragana', KANA_ROWS),
+                kanaRows: {
+                    hiragana: markOptions('hiragana', KANA_ROWS),
+                    katakana: markOptions('katakana', KANA_ROWS)
+                },
                 chineseGroups: markOptions('chineseCharacters', CHINESE_GROUPS),
                 chineseScopes: markOptions('chineseScope', CHINESE_SCOPES),
                 cursiveLayouts: markOptions('cursiveLayout', CURSIVE_LAYOUT_NAMES),

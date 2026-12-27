@@ -63,14 +63,14 @@ The Key menu beside the Make button chooses where the answer pages go:
 * **At the end** (the default): every question page, then every answer page.
 * **On the back:** each question page is followed by its own answers, so a double-sided print has questions on the front of every sheet and their answers behind them. Flip on the **long** edge; a short-edge flip puts the answers upside down behind the wrong half.
 
-Tracing topics (hiragana, Chinese characters, cursive) have no answers. When nothing else is chosen, the PDF holds question pages only, whichever is picked.
+Tracing topics (hiragana, katakana, Chinese characters, cursive) have no answers. When nothing else is chosen, the PDF holds question pages only, whichever is picked.
 
-## Hiragana stroke-order image and credit
-The guide characters are cropped from `public/img/hiragana-stroke-order.png`, a 1920 x 1160 copy of [Table hiragana.svg](https://commons.wikimedia.org/wiki/File:Table_hiragana.svg) on Wikimedia Commons (February 2007), by User:Pmx, based on "Table hiragana.jpg" by Karine Widmer of [escale-japon.com](http://www.escale-japon.com). It is used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+## Kana stroke-order images and credits
+The guide characters are cropped from two tables on Wikimedia Commons, both used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/):
+* **Hiragana:** `public/img/hiragana-stroke-order.png`, from [Table hiragana.svg](https://commons.wikimedia.org/wiki/File:Table_hiragana.svg) (February 2007), by User:Pmx, based on "Table hiragana.jpg" by Karine Widmer of [escale-japon.com](http://www.escale-japon.com).
+* **Katakana:** `public/img/katakana-stroke-order.png`, from [Table katakana-be.svg](https://commons.wikimedia.org/wiki/File:Table_katakana-be.svg) (29 December 2014), by Paganetz. Its Belarusian labels fall outside the crop.
 
-Changes made: single characters are cropped from the table and scaled. The license asks for the credit in the page footer, and asks that adapted versions of the image be shared under the same license.
-
-[Table katakana-be.svg](https://commons.wikimedia.org/wiki/File:Table_katakana-be.svg), by Paganetz, has the same layout and licenses, and is the human's choice if katakana exercises are ever added. Its Belarusian labels fall outside the crop.
+Changes made: each table is a 1920 x 1160 PNG copy, and single characters are cropped from it and scaled. The license asks for the credits in the page footer, and asks that adapted versions of the images be shared under the same license.
 
 ## Mascot art and credits
 Each half-page carries a black-and-white animal in a speech bubble, to be colored in. The animals come from the sheet at `public/img/mascots/various-animals.svg`, from [abbythepup.com](https://www.abbythepup.com). Its About Us page (read 2026-10-19) says: "The content is provided under a Creative Commons Public Domain Dedication (CC0)." The credit in the page footer is a courtesy, not a requirement. The site's Terms and Conditions page carries standard all-rights-reserved wording that does not match; this project follows the explicit CC0 statement.

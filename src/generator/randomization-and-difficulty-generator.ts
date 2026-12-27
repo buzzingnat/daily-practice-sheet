@@ -21,6 +21,7 @@ import {
     ChineseScope,
     CursiveLayoutName,
     GradeLevel,
+    KanaScript,
     MultiplicationSettings,
     PopulatedRegion,
     QuadrantTopics,
@@ -31,7 +32,7 @@ import {
 
 // Content that must take turns rather than trust to luck.
 export interface ContentDecks {
-    kana: ShuffledDeck<KanaCard>;
+    kana: Record<KanaScript, ShuffledDeck<KanaCard>>;
     // Half new characters and half review, when there is anything to review
     chineseCharacters: ShuffledDeck<ChineseCharacterCard>;
     cursive: ShuffledDeck<CursiveCard>;
@@ -92,6 +93,19 @@ export function createChineseCharacterDeck(
 }
 
 /**
+ * One deck for each script, so choosing both makes neither repeat sooner.
+ */
+export function createKanaDecks(
+    settings: Pick<TopicSettings, KanaScript>,
+    random: RandomSource
+): Record<KanaScript, ShuffledDeck<KanaCard>> {
+    return {
+        hiragana: createShuffledDeck(listKanaCards('hiragana', settings.hiragana.rows), COPIES_PER_CYCLE, random),
+        katakana: createShuffledDeck(listKanaCards('katakana', settings.katakana.rows), COPIES_PER_CYCLE, random)
+    };
+}
+
+/**
  * Builds fresh decks for one batch. Exported so a later task can keep one
  * set alive across clicks; for now every click starts with a new shuffle.
  */
@@ -103,7 +117,7 @@ export function createContentDecks(random: RandomSource, settings: TopicSettings
     });
 
     return {
-        kana: createShuffledDeck(listKanaCards(settings.hiragana.rows), COPIES_PER_CYCLE, random),
+        kana: createKanaDecks(settings, random),
         chineseCharacters: createChineseCharacterDeck(
             settings.chineseCharacters.group, settings.chineseCharacters.scope, random
         ),
@@ -139,8 +153,8 @@ function instantiateExercise(
         return factories.createDivisionExercise(settings.division.level);
     } else if (topic === 'skipCounting') {
         return factories.createSkipCountingExercise(settings.skipCounting.level);
-    } else if (topic === 'hiragana') {
-        return factories.createKanaExercise(decks.kana.drawNext());
+    } else if (topic === 'hiragana' || topic === 'katakana') {
+        return factories.createKanaExercise(decks.kana[topic].drawNext());
     } else if (topic === 'chineseCharacters') {
         return factories.createChineseCharacterExercise(decks.chineseCharacters.drawNext());
     } else if (topic === 'cursiveLetters') {
@@ -214,7 +228,7 @@ export function createWorkbookExerciseFactories(): ExerciseFactories {
             return createMultiplicationExercise(multiplicationSettings);
         },
         createKanaExercise: (card: KanaCard): QuadrantExercise => {
-            return createKanaExercise(card.character, card.pronunciationHint);
+            return createKanaExercise(card.script, card.character, card.pronunciationHint);
         },
         createChineseCharacterExercise: (card: ChineseCharacterCard): QuadrantExercise => {
             return createChineseCharacterExercise(card);

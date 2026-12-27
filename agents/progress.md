@@ -536,3 +536,15 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
 * **Decisions:** the human supplied the image, and named Wikimedia's `Table_katakana-be.svg` in place of the old chart's katakana. It is recorded in `readme.md` and not added, since no exercise uses it yet.
 * **Open Issues:**
     * Unchecked on paper.
+
+### 2026-12-26 - Katakana exercises (Claude, with the human)
+* **Status:** Done on branch `hiragana-stroke-order-table`, committed after the hiragana images, not merged. The quick suite (273), the full suite (307), both type checks and the build pass.
+* **Accomplished:**
+    * Katakana is its own topic, with its own card, row chips, saved settings and shuffled deck. It shares the kana exercise, pronunciation hints and crop measurements with hiragana.
+    * The guide characters come from `public/img/katakana-stroke-order.png`, drawn from the human's copy of Wikimedia's `Table_katakana-be.svg`, and credited in the footer and `readme.md`.
+    * The crop is 2 image pixels taller than in the hiragana entry above, to keep the last stroke number of the katakana "n" whole.
+    * All 46 characters were drawn through the real exercise and checked by eye against their tracing characters, and a PDF page with both scripts was checked.
+* **Decisions:** the human chose a separate katakana topic over one kana topic with a script choice.
+* **Open Issues:**
+    * Unchecked on paper.
+    * Neither script has marked or combined sounds (ga, pa, kya) or the long vowel mark.

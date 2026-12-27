@@ -3,7 +3,7 @@ export type GradeLevel = '1st' | '2nd' | '3rd';
 // One list, so the UI buttons and the generator cannot disagree about what exists.
 export const TOPIC_KEYS = [
     'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting',
-    'setTime', 'tellTime', 'hiragana', 'chineseCharacters',
+    'setTime', 'tellTime', 'hiragana', 'katakana', 'chineseCharacters',
     'cursiveLetters', 'continents', 'countries'
 ] as const;
 
@@ -37,7 +37,10 @@ export type PopulatedRegion = typeof POPULATED_REGIONS[number];
 // Degrees on the globe, longitude first, the way d3 insists on having them.
 export type GeographicPoint = readonly [longitude: number, latitude: number];
 
-// One chip per row of the hiragana chart. The last row is wa, wo and the lone n.
+// Two ways to write the same sounds: one for native words, one for borrowed ones.
+export type KanaScript = 'hiragana' | 'katakana';
+
+// One chip per row of the kana chart, whichever the script. The last row is wa, wo and the lone n.
 export const KANA_ROWS = [
     'vowels', 'k', 's', 't', 'n', 'h', 'm', 'y', 'r', 'wn'
 ] as const;
@@ -75,7 +78,7 @@ export type ChineseScope = typeof CHINESE_SCOPES[number];
 
 // Topics that come with a settings panel
 export const CONFIGURABLE_TOPICS = [
-    'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'chineseCharacters',
+    'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'katakana', 'chineseCharacters',
     'cursiveLetters', 'countries'
 ] as const;
 
@@ -83,7 +86,7 @@ export type ConfigurableTopic = typeof CONFIGURABLE_TOPICS[number];
 
 // Settings panels. A topic usually has one, named for the topic, but may have several.
 export const PANEL_IDS = [
-    'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'chineseCharacters',
+    'fractions', 'addition', 'subtraction', 'multiplication', 'division', 'skipCounting', 'hiragana', 'katakana', 'chineseCharacters',
     'chineseScope', 'cursiveLetters', 'cursiveLayout', 'countries'
 ] as const;
 
@@ -103,6 +106,7 @@ export interface TopicSettings {
     division: { level: GradeLevel };
     skipCounting: { level: GradeLevel };
     hiragana: { rows: readonly KanaRow[] };
+    katakana: { rows: readonly KanaRow[] };
     chineseCharacters: { group: ChineseGroup; scope: ChineseScope };
     cursiveLetters: { groups: readonly CursiveGroup[]; layout: CursiveLayoutName };
     countries: { regions: readonly PopulatedRegion[] };

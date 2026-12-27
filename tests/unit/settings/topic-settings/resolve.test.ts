@@ -13,6 +13,7 @@ describe('resolveTopicSettings', () => {
             division: { level: '1st' },
             skipCounting: { level: '1st' },
             hiragana: { rows: ['vowels'] },
+            katakana: { rows: ['vowels'] },
             chineseCharacters: { group: 'numbers', scope: 'up-to' },
             cursiveLetters: { groups: ['s-m-a-t'], layout: 'one-large-line' },
             countries: { regions: ['Africa'] }
@@ -36,6 +37,12 @@ describe('resolveTopicSettings', () => {
 
     test('keeps the chosen kana rows in chart order, whatever order they were chosen in', () => {
         expect(resolveTopicSettings(selectionsWith({ hiragana: ['r', 'vowels', 's'] })).hiragana.rows).toEqual(['vowels', 's', 'r']);
+    });
+
+    test('keeps each kana script to its own rows', () => {
+        const resolved = resolveTopicSettings(selectionsWith({ hiragana: ['k'], katakana: ['s', 'm'] }));
+        expect(resolved.hiragana.rows).toEqual(['k']);
+        expect(resolved.katakana.rows).toEqual(['s', 'm']);
     });
 
     test('keeps the chosen regions in list order', () => {
