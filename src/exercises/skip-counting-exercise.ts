@@ -4,10 +4,11 @@ import { GradeLevel, RandomSource } from '../types';
 import {
     COLOR_BLACK,
     COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
-import { pickRandomWithRareZero } from './problem-numbers';
+import { pickBetween, pickRandomWithRareZero } from './problem-numbers';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 export interface SkipCountingRow {
     // All six numbers, as the answer key shows them
@@ -43,10 +44,6 @@ const LEVEL_RULES: Record<GradeLevel, LevelRules> = {
         largestTerm: 999, blanksPerRow: 3, needsNeighboringGivens: false
     }
 };
-
-function pickBetween(smallest: number, largest: number, random: RandomSource): number {
-    return Math.floor(random() * (largest - smallest + 1)) + smallest;
-}
 
 function pickFrom(numbers: readonly number[], random: RandomSource): number {
     return numbers[Math.floor(random() * numbers.length)] as number;
@@ -149,12 +146,8 @@ export function createSkipCountingExercise(
         const context = quadrantContext.context;
 
         // Title text, with the level tag appended
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.skipCounting, messages.levelTags.skipCounting(gradeLevel)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.skipCounting, messages.levelTags.skipCounting(gradeLevel)));
 
         rows.forEach((row, rowIndex) => {
             const cellTop = FIRST_ROW_TOP + rowIndex * ROW_SPACING;
@@ -183,12 +176,5 @@ export function createSkipCountingExercise(
         });
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { generateMultiplicationProblems, MultiplicationProblem } from '../../../src/exercises/multiplication-exercise';
+import { generateMultiplicationProblems } from '../../../src/exercises/multiplication-exercise';
+import { StackedProblem } from '../../../src/exercises/stacked-problems';
 import { MultiplicationSettings } from '../../../src/types';
 import { countBy } from '../../support/count-by';
 import { createSeededRandom } from '../../support/seeded-random';
@@ -8,15 +9,15 @@ const SEEDS = 200;
 // The zero rule compares frequencies, so it wants a larger crowd than the range rules
 const ZERO_SEEDS = 100;
 
-function problemSetsOver(settings: MultiplicationSettings, seeds: number): MultiplicationProblem[][] {
-    const problemSets: MultiplicationProblem[][] = [];
+function problemSetsOver(settings: MultiplicationSettings, seeds: number): StackedProblem[][] {
+    const problemSets: StackedProblem[][] = [];
     for (let seed = 1; seed <= seeds; seed++) {
         problemSets.push(generateMultiplicationProblems(settings, createSeededRandom(seed)));
     }
     return problemSets;
 }
 
-function factorsOf(problemSets: MultiplicationProblem[][]): { tops: number[]; bottoms: number[] } {
+function factorsOf(problemSets: StackedProblem[][]): { tops: number[]; bottoms: number[] } {
     const problems = problemSets.flat();
     return { tops: problems.map((problem) => problem.topNumber), bottoms: problems.map((problem) => problem.bottomNumber) };
 }

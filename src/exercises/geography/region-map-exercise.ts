@@ -3,11 +3,13 @@ import { QuadrantExercise, QuadrantContext } from '../../worksheet/worksheet-lay
 import { getMessages } from '../../text/messages';
 import { CHOICE_FONT_SIZE, drawAnswerChoices, measureChoiceText, pickAnswerChoices } from './answer-choices';
 import { drawAnswerLine } from './answer-line';
-import { COLOR_BLACK, COLOR_LIGHT_GREY, COLOR_MEDIUM_GREY, COLOR_WHITE, EXERCISE_TITLE_FONT } from '../../constants';
+import { COLOR_BLACK, COLOR_LIGHT_GREY, COLOR_MEDIUM_GREY, COLOR_WHITE } from '../../constants';
 import { createAsiaSidePolygon, createEuropeSidePolygon, createUralBoundaryLine } from './europe-asia-boundary';
 import { getRegionMapData, RegionCountry } from './region-map-data';
 import { createRegionProjection, getMapBox } from './region-views';
 import { PopulatedRegion, RandomSource } from '../../types';
+import { drawExerciseTitle } from '../../worksheet/exercise-title';
+import { createAnswerableExercise } from '../../worksheet/answerable-exercise';
 
 const HIGHLIGHT_FILL = COLOR_MEDIUM_GREY;
 const OUTLINE_STROKE = COLOR_BLACK;
@@ -70,11 +72,7 @@ export function createRegionMapExercise(
         const { context, width, height } = quadrantContext;
 
         // Title text, placed where every other module puts theirs
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
-        context.fillText(getMessages().exerciseTitles.countries, 15, 12);
+        drawExerciseTitle(context, getMessages().exerciseTitles.countries);
 
         const box = getMapBox(width, height);
         const projection = createRegionProjection(region, width, height);
@@ -172,12 +170,5 @@ export function createRegionMapExercise(
         drawAnswerLine(context, width, height, getMessages().worksheet.countryAnswerLabel, showAnswers ? target.name : undefined);
     };
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

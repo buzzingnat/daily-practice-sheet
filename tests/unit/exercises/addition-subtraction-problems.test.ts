@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { AdditionProblem, generateAdditionProblems } from '../../../src/exercises/addition-exercise';
+import { generateAdditionProblems } from '../../../src/exercises/addition-exercise';
+import { StackedProblem } from '../../../src/exercises/stacked-problems';
 import { generateSubtractionProblems } from '../../../src/exercises/subtraction-exercise';
 import { GradeLevel, RandomSource } from '../../../src/types';
 import { countBy } from '../../support/count-by';
@@ -11,10 +12,10 @@ const FIRST_GRADE_SEEDS = 200;
 const SEEDS = 200;
 
 // Addition and subtraction problems share a shape, so one type serves both
-type Generate = (gradeLevel: GradeLevel, random: RandomSource) => AdditionProblem[];
+type Generate = (gradeLevel: GradeLevel, random: RandomSource) => StackedProblem[];
 
-function problemSetsOver(generate: Generate, level: GradeLevel, seeds: number): AdditionProblem[][] {
-    const problemSets: AdditionProblem[][] = [];
+function problemSetsOver(generate: Generate, level: GradeLevel, seeds: number): StackedProblem[][] {
+    const problemSets: StackedProblem[][] = [];
     for (let seed = 1; seed <= seeds; seed++) {
         problemSets.push(generate(level, createSeededRandom(seed)));
     }

@@ -4,13 +4,14 @@ import {
     COLOR_BLACK,
     COLOR_MEDIUM_GREY,
     CURSIVE_REGULAR_FONT,
-    EXERCISE_TITLE_FONT,
     SANS_SERIF_FONT
 } from '../../constants';
 import { SpellingSection, SpellingWord } from '../../types';
 import { areCursiveFontsLoaded, measureFontMetrics, measureLetterInk } from './cursive-fonts';
 import { FontMetrics } from './cursive-layout';
 import { fitDefinition, wrapWords } from './definition-fit';
+import { drawExerciseTitle } from '../../worksheet/exercise-title';
+import { createAnswerableExercise } from '../../worksheet/answerable-exercise';
 
 const LEFT_EDGE = 15;
 const RIGHT_EDGE = 251;
@@ -160,14 +161,6 @@ function drawAllWords(context: CanvasRenderingContext2D, words: readonly Spellin
     });
 }
 
-function drawTitle(context: CanvasRenderingContext2D, title: string): void {
-    context.fillStyle = COLOR_BLACK;
-    context.font = EXERCISE_TITLE_FONT;
-    context.textBaseline = 'top';
-    context.textAlign = 'left';
-    context.fillText(title, LEFT_EDGE, 12);
-}
-
 /**
  * One spelling quadrant: the whole list to trace, a few words with their definitions, a few words
  * to trace and then copy, or the check. The key fills in the check, and gives the practice quadrants
@@ -180,23 +173,20 @@ export function createSpellingExercise(section: SpellingSection): QuadrantExerci
 
     if (section.kind === 'check') {
         const drawCheck = ({ context }: QuadrantContext, showAnswers: boolean): void => {
-            drawTitle(context, getMessages().exerciseTitles.spellingCheck);
+            drawExerciseTitle(context, getMessages().exerciseTitles.spellingCheck);
             drawNumberedLines(context, section.words, (entry, left, right, baselineY) => {
                 if (showAnswers) {
                     drawCheckAnswer(context, entry, left, right, baselineY);
                 }
             });
         };
-        return {
-            render: (quadrantContext: QuadrantContext): void => drawCheck(quadrantContext, false),
-            renderAnswers: (quadrantContext: QuadrantContext): void => drawCheck(quadrantContext, true)
-        };
+        return createAnswerableExercise(drawCheck);
     }
 
     if (section.kind === 'list') {
         return {
             render({ context }: QuadrantContext): void {
-                drawTitle(context, getMessages().exerciseTitles.spellingList);
+                drawExerciseTitle(context, getMessages().exerciseTitles.spellingList);
                 drawNumberedLines(context, section.words, ({ word }, left, right, baselineY) => {
                     drawTracingWord(context, word, left, right, baselineY, LIST.fontSize);
                 });
@@ -210,18 +200,15 @@ export function createSpellingExercise(section: SpellingSection): QuadrantExerci
         context.textBaseline = 'alphabetic';
         const metrics = measureFontMetrics(context);
         if (section.kind === 'definitions') {
-            drawTitle(context, titles.spellingDefinitions);
+            drawExerciseTitle(context, titles.spellingDefinitions);
             drawDefinitionRows(context, section.words, metrics, isKey ? DEFINITIONS_KEY : DEFINITIONS);
         } else {
-            drawTitle(context, titles.spellingCopy);
+            drawExerciseTitle(context, titles.spellingCopy);
             drawCopyRows(context, section.words, metrics, isKey ? COPY_KEY : COPY);
         }
         if (isKey) {
             drawAllWords(context, section.allWords);
         }
     };
-    return {
-        render: (quadrantContext: QuadrantContext): void => drawPractice(quadrantContext, false),
-        renderAnswers: (quadrantContext: QuadrantContext): void => drawPractice(quadrantContext, true)
-    };
+    return createAnswerableExercise(drawPractice);
 }

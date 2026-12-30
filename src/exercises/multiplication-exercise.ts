@@ -1,25 +1,13 @@
 import { QuadrantExercise, QuadrantContext } from '../worksheet/worksheet-layout';
 import { getMessages } from '../text/messages';
 import { MultiplicationSettings, RandomSource } from '../types';
-import {
-    COLOR_BLACK,
-    COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
-    EXERCISE_MATH_NUMBER_FONT
-} from '../constants';
-import { pickFromWithRareZero } from './problem-numbers';
-
-export interface MultiplicationProblem {
-    topNumber: number;
-    bottomNumber: number;
-}
+import { pickBetween, pickFromWithRareZero } from './problem-numbers';
+import { drawStackedProblems, StackedProblem } from './stacked-problems';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 const PROBLEMS_COUNT = 3;
 const LARGEST_TABLE_FACTOR = 12;
-
-function pickBetween(smallest: number, largest: number, random: RandomSource): number {
-    return Math.floor(random() * (largest - smallest + 1)) + smallest;
-}
 
 /**
  * Generates unique multiplication problems. Times tables draw both factors from
@@ -31,8 +19,8 @@ function pickBetween(smallest: number, largest: number, random: RandomSource): n
 export function generateMultiplicationProblems(
     settings: MultiplicationSettings,
     random: RandomSource = Math.random
-): MultiplicationProblem[] {
-    const generatedProblems: MultiplicationProblem[] = [];
+): StackedProblem[] {
+    const generatedProblems: StackedProblem[] = [];
     const seenProblemKeys = new Set<string>();
 
     while (generatedProblems.length < PROBLEMS_COUNT) {
@@ -73,68 +61,13 @@ export function createMultiplicationExercise(
     // One drawing routine serves both sheets; the answer sheet writes each result into its box
     function draw(quadrantContext: QuadrantContext, showAnswers: boolean): void {
         const context = quadrantContext.context;
-        const width = quadrantContext.width;
 
         // Title text, with the level tag appended
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.multiplication, messages.levelTags.multiplication(settings)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.multiplication, messages.levelTags.multiplication(settings)));
 
-        // Arrange the math columns evenly across the available width
-        const totalProblems = problems.length;
-        const startCoordinateY = 40;
-
-        problems.forEach((problem, problemIndex) => {
-            const sectionWidth = width / totalProblems;
-            const columnCenterX = (sectionWidth * problemIndex) + (sectionWidth / 2);
-
-            context.fillStyle = COLOR_BLACK;
-            context.font = EXERCISE_MATH_NUMBER_FONT;
-            context.textAlign = 'right';
-            context.textBaseline = 'alphabetic';
-
-            // Right-aligning keeps the digits in tidy columns, whether one or three
-            const alignmentOffset = columnCenterX + 20;
-
-            // Numbers and the times sign
-            context.fillText(problem.topNumber.toString(), alignmentOffset, startCoordinateY + 22);
-            context.fillText('x', alignmentOffset - 38, startCoordinateY + 46);
-            context.fillText(problem.bottomNumber.toString(), alignmentOffset, startCoordinateY + 46);
-
-            // Solid line beneath the product
-            context.strokeStyle = COLOR_BLACK;
-            context.lineWidth = 1.5;
-            context.lineCap = 'round';
-            context.beginPath();
-            context.moveTo(alignmentOffset - 50, startCoordinateY + 54);
-            context.lineTo(alignmentOffset + 5, startCoordinateY + 54);
-            context.stroke();
-
-            // Answer box in light grey: present for the student, quiet for the printer
-            context.strokeStyle = COLOR_LIGHT_GREY;
-            context.lineWidth = 1;
-            const boxWidth = 55;
-            const boxHeight = 26;
-            context.strokeRect(alignmentOffset - boxWidth + 5, startCoordinateY + 62, boxWidth, boxHeight);
-            if (showAnswers) {
-                context.fillStyle = COLOR_BLACK;
-                context.font = EXERCISE_MATH_NUMBER_FONT;
-                context.textAlign = 'right';
-                context.textBaseline = 'alphabetic';
-                context.fillText((problem.topNumber * problem.bottomNumber).toString(), alignmentOffset, startCoordinateY + 82);
-            }
-        });
+        drawStackedProblems(quadrantContext, problems, 'x', ({ topNumber, bottomNumber }) => topNumber * bottomNumber, showAnswers);
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

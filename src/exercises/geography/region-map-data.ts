@@ -1,16 +1,20 @@
 import * as d3 from 'd3';
 import * as topojson from 'topojson-client';
-import { GeometryObject, MultiPolygon as TopologyMultiPolygon, Polygon as TopologyPolygon, Topology } from 'topojson-specification';
+import { GeometryObject, Topology } from 'topojson-specification';
 import { Feature, GeoJsonProperties, MultiLineString, MultiPolygon } from 'geojson';
 import { assignContinent, Continent, findContinent, isPolygonal, separateFrenchTerritories } from './geography-exercise';
 import { createRegionProjection } from './region-views';
+import {
+    FRANCE_COUNTRY_CODE,
+    IsoCountryRow,
+    loadWorldAtlas,
+    PlainPolygonalGeometry,
+    RUSSIA_COUNTRY_CODE,
+    SourcePolygonalGeometry,
+    stripProperties
+} from './world-atlas';
 import { POPULATED_REGIONS, PopulatedRegion } from '../../types';
 import { EXERCISE_HEIGHT, EXERCISE_WIDTH } from '../../worksheet/worksheet-layout';
-
-type IsoCountryRow = Parameters<typeof assignContinent>[0];
-
-// A country's shape as the 110m file holds it: a polygon or several, with properties attached.
-type SourceShape = Parameters<typeof separateFrenchTerritories>[1];
 
 export interface RegionCountry {
     // ISO numeric code, three digits. Pieces cut out of a larger shape carry their own code.
@@ -40,22 +44,13 @@ export interface RegionMapData {
     russia: RegionCountry;
 }
 
-// A shape stripped to its arcs, which is all the mesh and the merge ask for.
-type BareShape = TopologyPolygon | TopologyMultiPolygon;
-
 // One piece of land as the mesh sees it: bare arcs, and the regions it counts as part of.
 interface LandShape {
-    geometry: BareShape;
+    geometry: PlainPolygonalGeometry;
     regions: readonly PopulatedRegion[];
     isRussia: boolean;
 }
 
-const TOPOLOGY_URL = './maps/countries-110m.json';
-const ISO_CODES_URL = './maps/ISO-3166.csv';
-
-// These repeat constants in geography-exercise.ts, which keeps them to itself.
-const RUSSIA_COUNTRY_CODE = 643;
-const FRANCE_COUNTRY_CODE = 250;
 const MEXICO_COUNTRY_CODE = 484;
 
 // French Guiana arrives inside France's shape but has an ISO code of its own.
@@ -112,15 +107,9 @@ function toFeature(topology: Topology, shape: GeometryObject<GeoJsonProperties>)
     return converted;
 }
 
-function readName(geometry: SourceShape, fallback: string): string {
+function readName(geometry: SourcePolygonalGeometry, fallback: string): string {
     const name: unknown = geometry.properties ? geometry.properties['name'] : undefined;
     return typeof name === 'string' ? name : fallback;
-}
-
-function stripShape(geometry: SourceShape): BareShape {
-    return geometry.type === 'Polygon'
-        ? { type: 'Polygon', arcs: geometry.arcs }
-        : { type: 'MultiPolygon', arcs: geometry.arcs };
 }
 
 /**
@@ -239,10 +228,10 @@ export function buildRegionMapData(
         const isRussiaShape = geometry.id !== undefined && +geometry.id === RUSSIA_COUNTRY_CODE;
         const isFranceShape = geometry.id !== undefined && +geometry.id === FRANCE_COUNTRY_CODE;
         if (isRussiaShape) {
-            landShapes.push({ geometry: stripShape(geometry), regions: ['Europe', 'Asia'], isRussia: true });
+            landShapes.push({ geometry: stripProperties(geometry), regions: ['Europe', 'Asia'], isRussia: true });
         } else if (!isFranceShape) {
             landShapes.push({
-                geometry: stripShape(geometry),
+                geometry: stripProperties(geometry),
                 regions: homeRegions,
                 isRussia: false
             });
@@ -323,21 +312,7 @@ export async function loadRegionMapData(): Promise<void> {
         return;
     }
 
-    const [topology, isoRows] = await Promise.all([
-        d3.json<Topology>(TOPOLOGY_URL),
-        d3.csv(ISO_CODES_URL)
-    ]);
-
-    if (!topology || !isoRows) {
-        throw new Error('Region map data failed to load.');
-    }
-
-    const isoCountries: IsoCountryRow[] = isoRows.map((row) => ({
-        name: row['name'] || '',
-        'country-code': row['country-code'] || '',
-        region: row['region'] || '',
-        'sub-region': row['sub-region'] || ''
-    }));
+    const { topology, isoCountries } = await loadWorldAtlas();
 
     cachedRegionMapData = buildRegionMapData(topology, isoCountries, EXERCISE_WIDTH, EXERCISE_HEIGHT);
 }

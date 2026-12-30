@@ -3,7 +3,6 @@ import * as topojson from 'topojson-client';
 import {
     GeometryCollection as TopologyGeometryCollection,
     GeometryObject,
-    MultiPolygon as TopologyMultiPolygon,
     Polygon as TopologyPolygon,
     Topology
 } from 'topojson-specification';
@@ -12,9 +11,20 @@ import { QuadrantExercise, QuadrantContext } from '../../worksheet/worksheet-lay
 import { getMessages } from '../../text/messages';
 import { CHOICE_FONT_SIZE, drawAnswerChoices, measureChoiceText, pickAnswerChoices } from './answer-choices';
 import { drawAnswerLine } from './answer-line';
-import { COLOR_BLACK, COLOR_MEDIUM_GREY, EXERCISE_TITLE_FONT } from '../../constants';
+import { COLOR_BLACK, COLOR_MEDIUM_GREY } from '../../constants';
 import { traceAsiaSideRegion, traceEuropeSideRegion, traceUralBoundary } from './europe-asia-boundary';
 import { RandomSource } from '../../types';
+import {
+    FRANCE_COUNTRY_CODE,
+    IsoCountryRow,
+    loadWorldAtlas,
+    PlainPolygonalGeometry,
+    RUSSIA_COUNTRY_CODE,
+    SourcePolygonalGeometry,
+    stripProperties
+} from './world-atlas';
+import { drawExerciseTitle } from '../../worksheet/exercise-title';
+import { createAnswerableExercise } from '../../worksheet/answerable-exercise';
 
 export const CONTINENTS = [
     'Africa',
@@ -27,13 +37,6 @@ export const CONTINENTS = [
 ] as const;
 
 export type Continent = typeof CONTINENTS[number];
-
-interface IsoCountryRow {
-    name: string;
-    'country-code': string;
-    region: string;
-    'sub-region': string;
-}
 
 interface GeographyData {
     landmassByContinent: Map<Continent, MultiPolygon>;
@@ -48,21 +51,6 @@ interface ContinentalGeometry {
     geometry: PlainPolygonalGeometry;
     continent: Continent;
 }
-
-type SourcePolygonalGeometry =
-    | TopologyPolygon<GeoJsonProperties>
-    | TopologyMultiPolygon<GeoJsonProperties>;
-
-type PlainPolygonalGeometry = TopologyPolygon | TopologyMultiPolygon;
-
-const TOPOLOGY_URL = './maps/countries-110m.json';
-const ISO_CODES_URL = './maps/ISO-3166.csv';
-
-// Russia is filed under Europe, and the Ural cut is made inside that shape at draw time.
-const RUSSIA_COUNTRY_CODE = 643;
-
-// France owns a piece of South America, and the map should know whose it is.
-const FRANCE_COUNTRY_CODE = 250;
 
 // Any French polygon west of this longitude belongs to the Americas, not to Paris.
 const AMERICAS_EASTERN_LIMIT = -30;
@@ -134,18 +122,6 @@ export function findContinent(
 }
 
 /**
- * Copies a geometry down to its bare arcs. The merge step only wants shapes,
- * not their baggage, and a property-free copy fits its typing either way.
- */
-function stripProperties(geometry: SourcePolygonalGeometry): PlainPolygonalGeometry {
-    if (geometry.type === 'Polygon') {
-        return { type: 'Polygon', arcs: geometry.arcs };
-    } else {
-        return { type: 'MultiPolygon', arcs: geometry.arcs };
-    }
-}
-
-/**
  * Splits France into its pieces and sends each to the right continent.
  * Each polygon is judged by where its centre sits, so the rule survives
  * a reshuffled data file better than a hard-coded polygon index would.
@@ -178,26 +154,12 @@ export async function loadGeographyData(): Promise<void> {
         return;
     }
 
-    const [topology, isoRows] = await Promise.all([
-        d3.json<Topology>(TOPOLOGY_URL),
-        d3.csv(ISO_CODES_URL)
-    ]);
-
-    if (!topology || !isoRows) {
-        throw new Error('Geography map data failed to load.');
-    }
+    const { topology, isoCountries } = await loadWorldAtlas();
 
     const countries = topology.objects['countries'];
     if (!countries || countries.type !== 'GeometryCollection') {
         throw new Error('TopoJSON has no countries collection.');
     }
-
-    const isoCountries: IsoCountryRow[] = isoRows.map((row) => ({
-        name: row['name'] || '',
-        'country-code': row['country-code'] || '',
-        region: row['region'] || '',
-        'sub-region': row['sub-region'] || ''
-    }));
 
     const continentByCode = new Map<number, Continent>();
     isoCountries.forEach((row) => {
@@ -321,11 +283,7 @@ export function createGeographyExercise(
         const { context, width, height } = quadrantContext;
 
         // Title text, placed where every other module puts theirs
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
-        context.fillText(getMessages().exerciseTitles.continents, 15, 12);
+        drawExerciseTitle(context, getMessages().exerciseTitles.continents);
 
         // The map takes the middle; the answer choices and the answer line take the bottom
         const mapLeft = 15;
@@ -427,12 +385,5 @@ export function createGeographyExercise(
         drawAnswerLine(context, width, height, getMessages().worksheet.continentAnswerLabel, showAnswers ? targetContinent : undefined);
     };
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

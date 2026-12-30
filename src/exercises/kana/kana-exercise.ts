@@ -1,8 +1,9 @@
 import { QuadrantExercise, QuadrantContext, EXERCISE_HEIGHT, EXERCISE_WIDTH } from '../../worksheet/worksheet-layout';
 import { getMessages } from '../../text/messages';
 import { getSharedImageSync } from '../../asset-manager';
-import { KANA_IMAGE_URLS, SANS_SERIF_FONT, COLOR_BLACK, COLOR_LIGHT_GREY, EXERCISE_TITLE_FONT } from '../../constants';
+import { KANA_IMAGE_URLS, SANS_SERIF_FONT, COLOR_BLACK, COLOR_LIGHT_GREY } from '../../constants';
 import { KanaScript } from '../../types';
+import { drawExerciseTitle } from '../../worksheet/exercise-title';
 
 interface SpritePosition {
     sourceX: number;
@@ -173,11 +174,7 @@ export function createKanaExercise(
             const context = quadrantContext.context;
 
             // Header title
-            context.fillStyle = COLOR_BLACK;
-            context.font = EXERCISE_TITLE_FONT;
-            context.textBaseline = 'top';
-            context.textAlign = 'left';
-            context.fillText(getMessages().exerciseTitles[script], 15, 12);
+            drawExerciseTitle(context, getMessages().exerciseTitles[script]);
 
             // Left column: large reference guide character
             drawKanaGuide(context, guideImage, spritePosition);

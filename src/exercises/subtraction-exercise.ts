@@ -1,18 +1,10 @@
 import { QuadrantExercise, QuadrantContext } from '../worksheet/worksheet-layout';
 import { getMessages } from '../text/messages';
 import { GradeLevel, RandomSource } from '../types';
-import {
-    COLOR_BLACK,
-    COLOR_LIGHT_GREY,
-    EXERCISE_TITLE_FONT,
-    EXERCISE_MATH_NUMBER_FONT
-} from '../constants';
 import { pickRandomWithRareZero } from './problem-numbers';
-
-export interface SubtractionProblem {
-    topNumber: number;
-    bottomNumber: number;
-}
+import { drawStackedProblems, StackedProblem } from './stacked-problems';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 /**
  * Generates an array of unique subtraction problems tailored to curriculum difficulty tiers.
@@ -23,9 +15,9 @@ export interface SubtractionProblem {
 export function generateSubtractionProblems(
     gradeLevel: GradeLevel,
     random: RandomSource = Math.random
-): SubtractionProblem[] {
+): StackedProblem[] {
     const problemsCount = 3;
-    const generatedProblems: SubtractionProblem[] = [];
+    const generatedProblems: StackedProblem[] = [];
     const seenProblemKeys = new Set<string>();
 
     while (generatedProblems.length < problemsCount) {
@@ -78,74 +70,13 @@ export function createSubtractionExercise(
     // One drawing routine serves both sheets; the answer sheet writes each result into its box
     function draw(quadrantContext: QuadrantContext, showAnswers: boolean): void {
         const context = quadrantContext.context;
-        const width = quadrantContext.width;
 
         // Title Text Rendering (Appends Grade Tag)
-        context.fillStyle = COLOR_BLACK;
-        context.font = EXERCISE_TITLE_FONT;
-        context.textBaseline = 'top';
-        context.textAlign = 'left';
         const messages = getMessages();
-        context.fillText(messages.titleWithLevel(messages.exerciseTitles.subtraction, messages.levelTags.subtraction(gradeLevel)), 15, 12);
+        drawExerciseTitle(context, messages.titleWithLevel(messages.exerciseTitles.subtraction, messages.levelTags.subtraction(gradeLevel)));
 
-        // Arrange math columns spaced evenly across available width layout space
-        const totalProblems = problems.length;
-        const startCoordinateY = 40;
-        let problemIndex = 0;
-
-        while (problemIndex < totalProblems) {
-            const problem = problems[problemIndex];
-            if (problem) {
-                const sectionWidth = width / totalProblems;
-                const columnCenterX = (sectionWidth * problemIndex) + (sectionWidth / 2);
-
-                context.fillStyle = COLOR_BLACK;
-                context.font = EXERCISE_MATH_NUMBER_FONT;
-                context.textAlign = 'right';
-                context.textBaseline = 'alphabetic';
-
-                // Keep horizontal alignment neat regardless of single vs triple-digit spans
-                const alignmentOffset = columnCenterX + 20;
-
-                // Draw Numbers and Math Operator symbols
-                context.fillText(problem.topNumber.toString(), alignmentOffset, startCoordinateY + 22);
-                context.fillText('-', alignmentOffset - 38, startCoordinateY + 46);
-                context.fillText(problem.bottomNumber.toString(), alignmentOffset, startCoordinateY + 46);
-
-                // Equation Solid Separation Line Block
-                context.strokeStyle = COLOR_BLACK;
-                context.lineWidth = 1.5;
-                context.lineCap = 'round';
-                context.beginPath();
-                context.moveTo(alignmentOffset - 50, startCoordinateY + 54);
-                context.lineTo(alignmentOffset + 5, startCoordinateY + 54);
-                context.stroke();
-
-                // User Response Input Answer Box wireframe outline using Light Grey hint colors
-                context.strokeStyle = COLOR_LIGHT_GREY;
-                context.lineWidth = 1;
-                const boxWidth = 55;
-                const boxHeight = 26;
-                context.strokeRect(alignmentOffset - boxWidth + 5, startCoordinateY + 62, boxWidth, boxHeight);
-                if (showAnswers) {
-                    context.fillStyle = COLOR_BLACK;
-                    context.font = EXERCISE_MATH_NUMBER_FONT;
-                    context.textAlign = 'right';
-                    context.textBaseline = 'alphabetic';
-                    context.fillText((problem.topNumber - problem.bottomNumber).toString(), alignmentOffset, startCoordinateY + 82);
-                }
-            }
-
-            problemIndex = problemIndex + 1;
-        }
+        drawStackedProblems(quadrantContext, problems, '-', ({ topNumber, bottomNumber }) => topNumber - bottomNumber, showAnswers);
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }

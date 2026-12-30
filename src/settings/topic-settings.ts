@@ -5,7 +5,6 @@ import {
     ConfigurableTopic,
     CURSIVE_GROUPS,
     CursiveGroup,
-    CursiveLayoutName,
     CURSIVE_LAYOUT_NAMES,
     DEFAULT_CURSIVE_LAYOUT,
     GradeLevel,
@@ -339,14 +338,6 @@ function pickChosen<Item extends string>(
     return picked;
 }
 
-function pickLayout(chosen: readonly string[], panel: PanelId): CursiveLayoutName {
-    const layout = pickChosen(CURSIVE_LAYOUT_NAMES, chosen, panel)[0];
-    if (!layout) {
-        throw new Error(`The ${panel} settings hold no valid layout.`);
-    }
-    return layout;
-}
-
 // A single-choice panel's one value, or an error when nothing valid was chosen. pickChosen already throws
 // on an empty pick; the second check is there for the type checker, which cannot know that.
 function pickOne<Item extends string>(allowed: readonly Item[], chosen: readonly string[], panel: PanelId): Item {
@@ -355,14 +346,6 @@ function pickOne<Item extends string>(allowed: readonly Item[], chosen: readonly
         throw new Error(`The ${panel} settings hold no valid choice.`);
     }
     return item;
-}
-
-function pickLevel(chosen: readonly string[], panel: PanelId): GradeLevel {
-    const level = pickChosen(GRADE_LEVELS, chosen, panel)[0];
-    if (!level) {
-        throw new Error(`The ${panel} settings hold no valid level.`);
-    }
-    return level;
 }
 
 // Two digit wins over any numbers saved beside it; otherwise the chosen numbers, in order
@@ -397,12 +380,12 @@ export function resolveTopicSettings(selections: PanelSelections): TopicSettings
     const regions: readonly PopulatedRegion[] = POPULATED_REGIONS;
     const cursiveGroups: readonly CursiveGroup[] = CURSIVE_GROUPS;
     return {
-        fractions: { level: pickLevel(selections.fractions, 'fractions') },
-        addition: { level: pickLevel(selections.addition, 'addition') },
-        subtraction: { level: pickLevel(selections.subtraction, 'subtraction') },
+        fractions: { level: pickOne(GRADE_LEVELS, selections.fractions, 'fractions') },
+        addition: { level: pickOne(GRADE_LEVELS, selections.addition, 'addition') },
+        subtraction: { level: pickOne(GRADE_LEVELS, selections.subtraction, 'subtraction') },
         multiplication: pickMultiplication(selections.multiplication),
-        division: { level: pickLevel(selections.division, 'division') },
-        skipCounting: { level: pickLevel(selections.skipCounting, 'skipCounting') },
+        division: { level: pickOne(GRADE_LEVELS, selections.division, 'division') },
+        skipCounting: { level: pickOne(GRADE_LEVELS, selections.skipCounting, 'skipCounting') },
         hiragana: { rows: pickChosen(kanaRows, selections.hiragana, 'hiragana') },
         katakana: { rows: pickChosen(kanaRows, selections.katakana, 'katakana') },
         chineseCharacters: {
@@ -411,7 +394,7 @@ export function resolveTopicSettings(selections: PanelSelections): TopicSettings
         },
         cursiveLetters: {
             groups: pickChosen(cursiveGroups, selections.cursiveLetters, 'cursiveLetters'),
-            layout: pickLayout(selections.cursiveLayout, 'cursiveLayout')
+            layout: pickOne(CURSIVE_LAYOUT_NAMES, selections.cursiveLayout, 'cursiveLayout')
         },
         spelling: { words: resolveSpellingWords(selections.spelling) },
         countries: { regions: pickChosen(regions, selections.countries, 'countries') }

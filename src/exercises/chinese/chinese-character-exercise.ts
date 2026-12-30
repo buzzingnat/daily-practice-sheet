@@ -1,12 +1,10 @@
 import { QuadrantExercise, QuadrantContext } from '../../worksheet/worksheet-layout';
 import { getMessages } from '../../text/messages';
 import { displayPinyin } from '../../text/pinyin-display';
-import { COLOR_BLACK, EXERCISE_TITLE_FONT, SANS_SERIF_FONT } from '../../constants';
+import { COLOR_BLACK, SANS_SERIF_FONT } from '../../constants';
 import { ChineseCharacterCard } from './chinese-words';
 import { drawCharacterInBox, drawTianzigeBox, MODEL_INK, TRACING_INK } from './chinese-grid';
-
-const TITLE_LEFT = 15;
-const TITLE_TOP = 12;
+import { drawExerciseTitle } from '../../worksheet/exercise-title';
 
 // The model on the left, with what it says and means beneath it
 const MODEL_LEFT = 15;
@@ -96,11 +94,7 @@ export function createChineseCharacterExercise(card: ChineseCharacterCard): Quad
         render(quadrantContext: QuadrantContext): void {
             const context = quadrantContext.context;
             context.save();
-            context.fillStyle = COLOR_BLACK;
-            context.font = EXERCISE_TITLE_FONT;
-            context.textBaseline = 'top';
-            context.textAlign = 'left';
-            context.fillText(getMessages().exerciseTitles.chineseCharacters, TITLE_LEFT, TITLE_TOP);
+            drawExerciseTitle(context, getMessages().exerciseTitles.chineseCharacters);
 
             drawModelColumn(context, card);
             drawPracticeGrid(context, card.character);

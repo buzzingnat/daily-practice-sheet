@@ -4,9 +4,10 @@ import {
     SANS_SERIF_FONT,
     COLOR_BLACK,
     COLOR_MEDIUM_GREY,
-    EXERCISE_TITLE_FONT,
     EXERCISE_MATH_NUMBER_FONT
 } from '../constants';
+import { drawExerciseTitle } from '../worksheet/exercise-title';
+import { createAnswerableExercise } from '../worksheet/answerable-exercise';
 
 export type ClockType = 'telling' | 'setting';
 
@@ -45,15 +46,6 @@ export function formatClockTime(time: ClockTime): string {
     const dialHour = (time.hours % 12) === 0 ? 12 : time.hours % 12;
     const paddedMinutes = time.minutes.toString().padStart(2, '0');
     return `${dialHour}:${paddedMinutes}`;
-}
-
-function drawTitle(context: CanvasRenderingContext2D, clockType: ClockType): void {
-    const titles = getMessages().exerciseTitles;
-    context.fillStyle = INK_COLOR;
-    context.font = EXERCISE_TITLE_FONT;
-    context.textBaseline = 'top';
-    context.textAlign = 'left';
-    context.fillText(clockType === 'setting' ? titles.settingTime : titles.tellingTime, 15, 12);
 }
 
 function drawDialRing(context: CanvasRenderingContext2D, geometry: ClockGeometry): void {
@@ -182,7 +174,8 @@ export function createClockExercise(
             radius: (CLOCK_SIZE / 2) * DIAL_RADIUS_RATIO
         };
 
-        drawTitle(context, clockType);
+        const titles = getMessages().exerciseTitles;
+        drawExerciseTitle(context, clockType === 'setting' ? titles.settingTime : titles.tellingTime);
         drawDialRing(context, geometry);
         drawHourNumbers(context, geometry);
         drawPivot(context, geometry);
@@ -194,12 +187,5 @@ export function createClockExercise(
         drawAnswerBox(context, clockType, displayLabel, showAnswers);
     }
 
-    return {
-        render(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, false);
-        },
-        renderAnswers(quadrantContext: QuadrantContext): void {
-            draw(quadrantContext, true);
-        }
-    };
+    return createAnswerableExercise(draw);
 }
