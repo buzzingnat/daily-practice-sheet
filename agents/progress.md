@@ -599,3 +599,9 @@ Phases 1 to 6 and the dependency check are done: the files moved into `settings/
 * **Open Issues:**
     * Drawings that include an emoji can differ by a hair from run to run on a graphics card, so compare pictures with `willReadFrequently` canvases.
     * Test helpers still repeat in places.
+
+### 2026-12-29 - GitHub workflows moved to Node 24 actions (Claude, with the human)
+* **Status:** Done on branch `node-24-actions`, committed. Not yet run on GitHub: `ci.yaml` runs when the branch is pushed, `pages.yaml` only on `main`.
+* **Accomplished:** the actions in `ci.yaml` and `pages.yaml` now use their current versions, which run on Node 24: `checkout` v7, `setup-node` v7, `upload-pages-artifact` v5 and `deploy-pages` v5. The project's own Node version (`.nvmrc`) was already 24 and did not change.
+* **Decisions:** `upload-pages-artifact` now leaves hidden files out of the site; `public/` holds none, so nothing goes missing.
+* **Open Issues:** if a Pages deploy fails, start a fresh run with Run workflow. A re-run finds the first run's artifact as well as its own and fails (seen 2026-11-26).
